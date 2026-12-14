@@ -28,5 +28,5 @@ MonoBehaviour:
   spawnAtTarget: 1
   spawnAtSelf: 0
   manaCost: 100
-  damage: 1000
+  damage: 350
   intervalBetweenDamage: 1

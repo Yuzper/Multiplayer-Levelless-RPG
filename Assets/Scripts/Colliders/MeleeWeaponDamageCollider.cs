@@ -52,7 +52,7 @@ public class MeleeWeaponDamageCollider : DamageCollider
     protected override void GetBlockingDotValues(CharacterManager damageTarget)
     {
         directionFromAttackToDamageTarget = characterCausingDamage.transform.position - damageTarget.transform.position;
-        dotValueFromAttackToDamageTarget = Vector3.Dot(directionFromAttackToDamageTarget, damageTarget.transform.forward);
+        dotValueFromAttackToDamageTarget = GetBlockingDotValueFromDirection(directionFromAttackToDamageTarget, damageTarget);
     }
 
     protected override void DamageTarget(CharacterManager damageTarget)

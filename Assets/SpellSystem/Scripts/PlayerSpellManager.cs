@@ -10,8 +10,15 @@ public class PlayerSpellManager : CharacterSpellManager
     private int[,] drawingGrid;
     private int gridWidth = 100; // Set grid width
     private int gridHeight = 100; // Set grid height
-    private int drawAreaSize = 700;
-    private int drawAreaHalfSize = 350;
+
+    [Header("Rune Drawing")]
+    [Tooltip("How much of the screen height the square drawing area in the middle of the screen covers. 0.65 is about 700 px at 1080p, the size the runes were drawn at before")]
+    [SerializeField] float drawAreaScreenHeightFraction = 0.65f;
+    [Tooltip("Fills the cells between last frame's and this frame's mouse position, so a fast stroke becomes a solid line instead of a dotted one. Turn it off to compare recognition with the old dotted lines")]
+    [SerializeField] bool fillGapsBetweenFrames = true;
+    [Tooltip("If the model's best guess is less sure than this (0 to 1), the rune is not recognized and no spell is equipped. The console logs every prediction, so you can see what values real runes get")]
+    [Range(0, 1)] [SerializeField] float minimumSpellConfidence = 0.5f;
+    private Vector2Int previousGridPosition = new Vector2Int(-1, -1);
 
     protected override void Awake()
     {
@@ -97,12 +104,18 @@ public class PlayerSpellManager : CharacterSpellManager
             }
         }
 
-        EquipMostLikelySpell(maxIndex);
-
-
-
+        // THE MODEL GIVES A PROBABILITY FOR EVERY SPELL. IF EVEN ITS BEST GUESS IS UNSURE, THE DRAWING WAS PROBABLY A SCRIBBLE, SO WE EQUIP NOTHING
+        if (maxValue >= minimumSpellConfidence)
+        {
+            EquipMostLikelySpell(maxIndex);
+        }
+        else
+        {
+            PlayerUIManager.instance.playerUIPopUpManager.SendAbilityAndResourceErrorPopUp("Rune Not Recognized!");
+        }
 
         drawingGrid = new int[gridWidth, gridHeight];
+        previousGridPosition = new Vector2Int(-1, -1);
     }
 
     private void Draw()
@@ -114,6 +127,32 @@ public class PlayerSpellManager : CharacterSpellManager
         {
             drawingGrid[gridPosition.x, gridPosition.y] = 1;
             // Add visual feedback for drawing here (e.g., draw a pixel or sprite at gridPosition)
+
+            // THE MOUSE CAN MOVE SEVERAL CELLS IN ONE FRAME, SO WE ALSO FILL THE CELLS BETWEEN LAST FRAME'S POSITION AND THIS ONE
+            if (fillGapsBetweenFrames && IsValidGridPosition(previousGridPosition))
+            {
+                FillGridCellsBetween(previousGridPosition, gridPosition);
+            }
+        }
+
+        // IF THE MOUSE LEFT THE DRAWING AREA THIS IS INVALID, SO WE DO NOT CONNECT THE POINT WHERE IT COMES BACK IN
+        previousGridPosition = gridPosition;
+    }
+
+    // MARKS EVERY CELL ON THE STRAIGHT LINE BETWEEN TWO CELLS (THE TWO END CELLS ARE MARKED BY "Draw")
+    private void FillGridCellsBetween(Vector2Int from, Vector2Int to)
+    {
+        int steps = Mathf.Max(Mathf.Abs(to.x - from.x), Mathf.Abs(to.y - from.y));
+
+        for (int step = 1; step < steps; step++)
+        {
+            float t = step / (float)steps;
+            Vector2Int cell = new Vector2Int(Mathf.RoundToInt(Mathf.Lerp(from.x, to.x, t)), Mathf.RoundToInt(Mathf.Lerp(from.y, to.y, t)));
+
+            if (IsValidGridPosition(cell))
+            {
+                drawingGrid[cell.x, cell.y] = 1;
+            }
         }
     }
 
@@ -122,6 +161,10 @@ public class PlayerSpellManager : CharacterSpellManager
         // Calculate the center of the screen
         float screenCenterX = Screen.width / 2f;
         float screenCenterY = Screen.height / 2f;
+
+        // THE DRAWING AREA SCALES WITH THE SCREEN HEIGHT (LIKE THE REST OF THE UI), SO IT COVERS THE SAME PART OF THE SCREEN AT EVERY RESOLUTION
+        float drawAreaSize = Screen.height * drawAreaScreenHeightFraction;
+        float drawAreaHalfSize = drawAreaSize / 2f;
 
         // Check if the mouse position is within the drawing area
         if (mousePosition.x >= screenCenterX - drawAreaHalfSize && mousePosition.x <= screenCenterX + drawAreaHalfSize &&

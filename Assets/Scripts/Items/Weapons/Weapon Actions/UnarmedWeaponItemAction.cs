@@ -16,9 +16,8 @@ public class UnarmedWeaponItemAction : WeaponItemAction
         if (playerPerformingAction.isDancing) return;
         if (!playerPerformingAction.characterLocomotionManager.isGrounded) return;
         
-        // MAKES SURE ACTION CAN'T BE PERFORMED IF STAMINA IS LOWER THAN WHAT'S REQUIRED FOR THAT ACTION
-        // WE CHECK THE COST OF THE ATTACK WE ARE ABOUT TO PERFORM ("currentAttackType" IS STILL THE PREVIOUS ATTACK AT THIS POINT). UNARMED ATTACKS PLAY AS LIGHT ATTACKS
-        if (!(playerPerformingAction.playerNetworkManager.currentStamina.Value >= playerPerformingAction.playerCombatManager.CalculateStaminaForAttack(AttackType.LightAttack01)))
+        // SOULS STYLE: WE CAN ATTACK AS LONG AS WE HAVE ANY STAMINA LEFT, EVEN IF THE ATTACK COSTS MORE THAN WE HAVE
+        if (playerPerformingAction.playerNetworkManager.currentStamina.Value <= 0)
         {
             PlayerUIManager.instance.playerUIPopUpManager.SendAbilityAndResourceErrorPopUp("Not Enough Stamina!", false, false, true);
             return;

@@ -109,7 +109,8 @@ public class CharacterStatsManager : MonoBehaviour
         float stamina;
 
         // CREATE EQUATION FOR STAMINA CALCULATION
-        stamina = endurance * 10;
+        // 5 PER POINT GIVES A POOL OF 125 AT 25 ENDURANCE (ABOUT 5 ROLLS IN A ROW), SO STAMINA HAS TO BE MANAGED IN A FIGHT
+        stamina = endurance * 5;
 
         return Mathf.RoundToInt(stamina);
     }

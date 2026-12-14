@@ -18,7 +18,7 @@ public class UndeadHandDamageCollider : DamageCollider
     protected override void GetBlockingDotValues(CharacterManager damageTarget)
     {
         directionFromAttackToDamageTarget = aiUndeadCharacterCausingDamage.transform.position - damageTarget.transform.position;
-        dotValueFromAttackToDamageTarget = Vector3.Dot(directionFromAttackToDamageTarget, damageTarget.transform.forward);
+        dotValueFromAttackToDamageTarget = GetBlockingDotValueFromDirection(directionFromAttackToDamageTarget, damageTarget);
     }
 
 

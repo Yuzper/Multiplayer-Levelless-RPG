@@ -61,6 +61,7 @@ public class PlayerInputManager : MonoBehaviour
     [SerializeField] float que_Input_Timer = 0;
     [SerializeField] bool que_RB_Input = false;
     [SerializeField] bool que_RT_Input = false;
+    [SerializeField] bool que_Dodge_Input = false;
 
     [Header("UI")]
     [SerializeField] bool escapeMenuInput = false;
@@ -165,7 +166,8 @@ public class PlayerInputManager : MonoBehaviour
 
             playerControls.PlayerMovement.Movement.performed += i => movementInput = i.ReadValue<Vector2>();
             playerControls.PlayerCamera.Movement.performed += i => cameraInput = i.ReadValue<Vector2>();
-            playerControls.PlayerActions.Dodge.performed += i => dodgeInput = true;
+            // A DODGE PRESSED WHILE WE ARE STILL BUSY IS QUED, SO IT HAPPENS AS SOON AS THE CURRENT ACTION ENDS
+            playerControls.PlayerActions.Dodge.performed += i => { dodgeInput = true; QueInput(ref que_Dodge_Input); };
             playerControls.PlayerActions.Jump.performed += i => jumpInput = true;
 
             // Lock on input
@@ -534,6 +536,10 @@ public class PlayerInputManager : MonoBehaviour
         if (revivalInput)
         {
             revivalInput = false;
+
+            // DEBUG ONLY: AN INSTANT REVIVE SKIPS THE RESPAWN AT THE SITE OF GRACE, SO IT ONLY WORKS IN THE EDITOR AND IN DEVELOPMENT BUILDS
+            if (!Debug.isDebugBuild) return;
+
             player.playerLocomotionManager.AttemptToRevive();
 
         }
@@ -741,10 +747,14 @@ public class PlayerInputManager : MonoBehaviour
         //  RESET ALL QUED INPUTS SO ONLY ONE CAN QUE AT A TIME
         que_RB_Input = false;
         que_RT_Input = false;
+        que_Dodge_Input = false;
         //que_LB_Input = false;
         //que_LT_Input = false;
 
         //  CHECK FOR UI WINDOW BEING OPEN, IF ITS OPEN RETURN
+
+        // DODGE IS QUED FROM ITS INPUT CALLBACK, WHICH CAN FIRE BEFORE OUR PLAYER HAS SPAWNED
+        if (player == null) return;
 
         if (player.isPerformingAction || player.playerNetworkManager.isJumping.Value)
         {
@@ -764,6 +774,13 @@ public class PlayerInputManager : MonoBehaviour
 
         if (que_RT_Input)
             mainHandHeavyAttackInput = true;
+
+        // UNLIKE ATTACKS (WHICH CAN COMBO DURING AN ACTION), A DODGE CAN ONLY START ONCE THE CURRENT ACTION IS OVER, SO WE TRY IT ONCE AT THAT MOMENT
+        if (que_Dodge_Input && !player.isPerformingAction && !player.playerNetworkManager.isJumping.Value)
+        {
+            que_Dodge_Input = false;
+            dodgeInput = true;
+        }
     }
 
     private void HandleQuedInputs()
@@ -781,6 +798,7 @@ public class PlayerInputManager : MonoBehaviour
                 //  RESET ALL QUED INPUTS
                 que_RB_Input = false;
                 que_RT_Input = false;
+                que_Dodge_Input = false;
 
                 input_Que_Is_Active = false;
                 que_Input_Timer = 0;

@@ -54,7 +54,7 @@ MonoBehaviour:
   fireBaseDamageAbsoption: 40
   holyBaseDamageAbsoption: 50
   lightningBaseDamageAbsoption: 10
-  stability: 70
+  stability: 50
   oneHandMainHandMouseAttack: {fileID: 11400000, guid: 71a263f0dd4081141a634d18936fc302,
     type: 2}
   oneHandHeavyMainHandMouseAttack: {fileID: 11400000, guid: 8c57bcc8f1977304c8c352380fc7428f,

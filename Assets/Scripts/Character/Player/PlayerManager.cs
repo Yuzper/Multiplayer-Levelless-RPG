@@ -326,7 +326,8 @@ public class PlayerManager : CharacterManager
         playerNetworkManager.maxStamina.Value = playerStatsManager.CalculateStaminaBasedOnEndurance(currentCharacterData.endurance);
         playerNetworkManager.currentHealth.Value = currentCharacterData.currentHealth;
         playerNetworkManager.currentMana.Value = currentCharacterData.currentMana;
-        playerNetworkManager.currentStamina.Value = currentCharacterData.currentStamina;
+        // OLD SAVES CAN HOLD MORE STAMINA THAN THE NEW MAXIMUM, SO WE NEVER LOAD MORE THAN THE MAXIMUM
+        playerNetworkManager.currentStamina.Value = Mathf.Min(currentCharacterData.currentStamina, playerNetworkManager.maxStamina.Value);
         PlayerUIManager.instance.playerUIHudManager.SetMaxManaValue(playerNetworkManager.maxMana.Value);
         PlayerUIManager.instance.playerUIHudManager.SetMaxStaminaValue(playerNetworkManager.maxStamina.Value);
 

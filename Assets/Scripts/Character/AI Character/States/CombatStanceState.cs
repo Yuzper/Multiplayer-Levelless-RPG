@@ -46,7 +46,7 @@ public class CombatStanceState : AIState
         aiCharacter.aICharacterCombatManager.RotateTowardsAgent(aiCharacter);
 
         if (aiCharacter.aICharacterCombatManager.currentTarget == null)
-            return SwitchState(aiCharacter, aiCharacter.wandering);
+            return SwitchState(aiCharacter, aiCharacter.GetStateWithoutTarget());
 
         // IF WE DO NOT HAVE AN ATTACK, GET ONE
         if (!hasAttack)

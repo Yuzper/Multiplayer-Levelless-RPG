@@ -45,6 +45,8 @@ public class DamageCollider : MonoBehaviour
     protected List<CharacterManager> charactersDamaged = new List<CharacterManager>();
 
     [Header("Block")]
+    [Tooltip("How far to the side of where the target is facing an attack can come from and still be blocked, in degrees (90 = the whole front half)")]
+    [SerializeField] protected float maximumBlockAngle = 65;
     protected Vector3 directionFromAttackToDamageTarget;
     protected float dotValueFromAttackToDamageTarget;
 
@@ -82,7 +84,7 @@ public class DamageCollider : MonoBehaviour
 
 
         // check if they are facing correct direction to block successfuly
-        if (damageTarget.characterNetworkManager.isBlocking.Value && dotValueFromAttackToDamageTarget > 0.3f)
+        if (damageTarget.characterNetworkManager.isBlocking.Value && dotValueFromAttackToDamageTarget >= Mathf.Cos(maximumBlockAngle * Mathf.Deg2Rad))
         {
             // add to damaged list to ensure we are not dameging them...
             charactersDamaged.Add(damageTarget);
@@ -93,8 +95,10 @@ public class DamageCollider : MonoBehaviour
             damageEffect.lightningDamage = lightningDamage;
             damageEffect.holyDamage = holyDamage;
             damageEffect.poiseDamage = poiseDamage;
-            damageEffect.staminaDamage = poiseDamage;
+            // THE HARDER THE HIT, THE MORE STAMINA IT TAKES TO BLOCK IT (THE SHIELD'S STABILITY THEN REDUCES THIS)
+            damageEffect.staminaDamage = physicalDamage + magicDamage + fireDamage + lightningDamage + holyDamage;
             damageEffect.contactPoint = contactPoint;
+            damageEffect.characterCausingDamage = characterCausingDamage;
             
 
             // apply blocked character damage to target
@@ -107,7 +111,22 @@ public class DamageCollider : MonoBehaviour
     protected virtual void GetBlockingDotValues(CharacterManager damageTarget)
     {
         directionFromAttackToDamageTarget = transform.position - damageTarget.transform.position;
-        dotValueFromAttackToDamageTarget = Vector3.Dot(directionFromAttackToDamageTarget, damageTarget.transform.forward);
+        dotValueFromAttackToDamageTarget = GetBlockingDotValueFromDirection(directionFromAttackToDamageTarget, damageTarget);
+    }
+
+    // RETURNS 1 IF THE ATTACK COMES FROM STRAIGHT IN FRONT OF THE TARGET, 0 FROM THE SIDE AND -1 FROM BEHIND.
+    // WE IGNORE HEIGHT AND NORMALIZE THE DIRECTION, SO HOW FAR AWAY THE ATTACK IS NO LONGER CHANGES THE RESULT
+    protected float GetBlockingDotValueFromDirection(Vector3 directionToAttack, CharacterManager damageTarget)
+    {
+        Vector3 targetForward = damageTarget.transform.forward;
+        directionToAttack.y = 0;
+        targetForward.y = 0;
+
+        // THE ATTACK IS RIGHT ON TOP OF THE TARGET, SO WE COUNT IT AS COMING FROM THE FRONT
+        if (directionToAttack.sqrMagnitude < 0.0001f)
+            return 1;
+
+        return Vector3.Dot(directionToAttack.normalized, targetForward.normalized);
     }
 
     protected virtual void DamageTarget(CharacterManager damageTarget)
@@ -126,6 +145,8 @@ public class DamageCollider : MonoBehaviour
         damageEffect.holyDamage = holyDamage;
         damageEffect.poiseDamage = poiseDamage;
         damageEffect.contactPoint = contactPoint;
+        // LETS AN ENEMY HIT BY A SPELL TURN AROUND AND FIGHT BACK
+        damageEffect.characterCausingDamage = characterCausingDamage;
 
         damageTarget.characterEffectsManager.ProcessInstantEffect(damageEffect);
 

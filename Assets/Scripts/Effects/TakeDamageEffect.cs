@@ -56,6 +56,26 @@ public class TakeDamageEffect : InstantCharacterEffect
         PlayDamageVFX(character);
         PlayDamageSFX(character);
         // IF character is AI check for new target if character causing damage is present
+        SetAttackerAsTargetIfAI(character);
+    }
+
+    // AN ENEMY HIT BY SOMEONE IT HAS NOT NOTICED (FROM BEHIND OR FROM FAR AWAY) TURNS ON THEM, INSTEAD OF IGNORING THE HIT
+    private void SetAttackerAsTargetIfAI(CharacterManager character)
+    {
+        // ONLY THE OWNER (THE SERVER FOR ENEMIES) RUNS THE ENEMY'S STATE MACHINE
+        if (!character.IsOwner) return;
+        if (characterCausingDamage == null) return;
+        if (characterCausingDamage.isDead.Value) return;
+
+        AICharacterManager aiCharacter = character as AICharacterManager;
+        if (aiCharacter == null) return;
+
+        // IF WE ARE ALREADY FIGHTING SOMEONE, WE KEEP OUR CURRENT TARGET
+        if (aiCharacter.aICharacterCombatManager.currentTarget != null) return;
+
+        if (!WorldUtilityManager.instance.CanIDamageThisTarget(aiCharacter.characterGroup, characterCausingDamage.characterGroup)) return;
+
+        aiCharacter.aICharacterCombatManager.SetTarget(characterCausingDamage);
     }
 
     private void CalculateDamage(CharacterManager character)

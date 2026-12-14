@@ -51,8 +51,12 @@ public class AICharacterManager : CharacterManager
             pursueTarget = Instantiate(pursueTarget);
             combatStance = Instantiate(combatStance);
             attack = Instantiate(attack);
-            wandering = Instantiate(wandering);
-            currentState = wandering;
+            // BOSSES DO NOT HAVE A WANDERING STATE. INSTANTIATING "NULL" THREW AN ERROR, WHICH STOPPED THE BOSS FROM SPAWNING PROPERLY
+            if (wandering != null)
+            {
+                wandering = Instantiate(wandering);
+            }
+            currentState = GetStateWithoutTarget();
         }
     }
 
@@ -116,6 +120,15 @@ public class AICharacterManager : CharacterManager
         }
     }
 
+
+    // THE STATE WE GO BACK TO WHEN WE HAVE NO TARGET. BOSSES HAVE NO WANDERING STATE, SO THEY GO BACK TO IDLE
+    public AIState GetStateWithoutTarget()
+    {
+        if (wandering != null)
+            return wandering;
+
+        return idle;
+    }
 
     private void ProcessStateMachine()
     {

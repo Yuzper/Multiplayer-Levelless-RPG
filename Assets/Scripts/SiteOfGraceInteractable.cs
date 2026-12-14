@@ -114,6 +114,9 @@ public class SiteOfGraceInteractable : Interactable
         // WE RESPAWN HERE IF WE DIE
         player.SetRespawnPosition(player.transform.position);
 
+        // AUTOSAVE WHEN RESTING, SO A CRASH OR QUIT NEVER LOSES MORE THAN WHAT HAPPENED SINCE OUR LAST REST
+        WorldSaveGameManager.instance.SaveGame();
+
         // reset monsters, character location (done by the server, see ResetAllCharactersServerRpc)
         ResetAllCharactersServerRpc();
     }

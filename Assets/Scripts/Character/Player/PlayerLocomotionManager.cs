@@ -224,7 +224,8 @@ public class PlayerLocomotionManager : CharacterLocomotionManager
             return;
         }
 
-        if (player.playerNetworkManager.currentStamina.Value <= sprintingStaminaCost)
+        // SOULS STYLE: WE CAN KEEP SPRINTING AS LONG AS WE HAVE ANY STAMINA LEFT
+        if (player.playerNetworkManager.currentStamina.Value <= 0)
         {
             player.playerNetworkManager.isSprinting.Value = false;
             return;
@@ -254,7 +255,8 @@ public class PlayerLocomotionManager : CharacterLocomotionManager
         if (player.isPerformingAction) return;
         //if (player.isDead.Value) return; // is this needed?
 
-        if (player.playerNetworkManager.currentStamina.Value <= dodgeStaminaCost)
+        // SOULS STYLE: ANY STAMINA LEFT IS ENOUGH TO DODGE. GOING BELOW 0 MEANS IT TAKES LONGER BEFORE WE CAN ACT AGAIN
+        if (player.playerNetworkManager.currentStamina.Value <= 0)
         {
             PlayerUIManager.instance.playerUIPopUpManager.SendAbilityAndResourceErrorPopUp("Not Enough Stamina!", false, false, true);
             return;
