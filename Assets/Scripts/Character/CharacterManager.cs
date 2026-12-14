@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using UnityEngine;
 using Unity.Netcode;
 using UnityEngine.TextCore.Text;
-using Unity.VisualScripting;
 
 public class CharacterManager : NetworkBehaviour
 {

@@ -133,16 +133,17 @@ public class CharacterSpellManager : NetworkBehaviour
         if (equippedSpell.spawnAtTarget)
         {
             RaycastHit hit;
+            // BOTH RAYCASTS IGNORE TRIGGERS (INTERACTION ZONES, FOG WALLS, OTHER SPELLS), SO THE SPELL LANDS ON SOLID GROUND OR ON WHAT WE AIM AT
             if (target != null)
             {
-                if(Physics.Raycast(target.position, Vector3.down, out hit, 100f))
+                if(Physics.Raycast(target.position, Vector3.down, out hit, 100f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
                 {
                     equippedSpell.SpawnSpell(this, hit.point, cameraDirection);
                 }
             } else
             {
                 // Perform the raycast
-                if (Physics.Raycast(rightHand.position,cameraDirection, out hit))
+                if (Physics.Raycast(rightHand.position, cameraDirection, out hit, Mathf.Infinity, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
                 {
                     equippedSpell.SpawnSpell(this, hit.point, cameraDirection);
                 }
