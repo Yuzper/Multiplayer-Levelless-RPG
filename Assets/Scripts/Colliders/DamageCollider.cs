@@ -90,6 +90,7 @@ public class DamageCollider : MonoBehaviour
             damageEffect.physicalDamage = physicalDamage;
             damageEffect.magicDamage = magicDamage;
             damageEffect.fireDamage = fireDamage;
+            damageEffect.lightningDamage = lightningDamage;
             damageEffect.holyDamage = holyDamage;
             damageEffect.poiseDamage = poiseDamage;
             damageEffect.staminaDamage = poiseDamage;
@@ -121,6 +122,7 @@ public class DamageCollider : MonoBehaviour
         damageEffect.physicalDamage = physicalDamage;
         damageEffect.magicDamage = magicDamage;
         damageEffect.fireDamage = fireDamage;
+        damageEffect.lightningDamage = lightningDamage;
         damageEffect.holyDamage = holyDamage;
         damageEffect.poiseDamage = poiseDamage;
         damageEffect.contactPoint = contactPoint;

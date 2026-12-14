@@ -32,6 +32,7 @@ public class GolemBossMeleeDamageCollider : DamageCollider
         damageEffect.physicalDamage = physicalDamage;
         damageEffect.magicDamage = magicDamage;
         damageEffect.fireDamage = fireDamage;
+        damageEffect.lightningDamage = lightningDamage;
         damageEffect.holyDamage = holyDamage;
         damageEffect.poiseDamage = poiseDamage;
         damageEffect.contactPoint = contactPoint;
@@ -46,6 +47,7 @@ public class GolemBossMeleeDamageCollider : DamageCollider
                 damageEffect.physicalDamage,
                 damageEffect.magicDamage,
                 damageEffect.fireDamage,
+                damageEffect.lightningDamage,
                 damageEffect.holyDamage,
                 damageEffect.poiseDamage,
                 damageEffect.angleHitFrom,

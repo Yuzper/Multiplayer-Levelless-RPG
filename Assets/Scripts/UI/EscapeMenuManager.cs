@@ -4,6 +4,7 @@ using UnityEngine;
 using Unity.Netcode;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
+using TMPro;
 
 public class EscapeMenuManager : MonoBehaviour
 {
@@ -18,7 +19,11 @@ public class EscapeMenuManager : MonoBehaviour
     [SerializeField] Button EscapeMenuSaveGameButton;
     [SerializeField] Button SettingsButton;
     [SerializeField] Button ReturnToMainMenuButton;
-    
+
+    [Header("Join")]
+    [Tooltip("Optional. The host's IP address to join (e.g. 192.168.1.20). Left empty or unassigned, we join 127.0.0.1 (the same PC)")]
+    [SerializeField] TMP_InputField hostAddressInputField;
+
 
     private void Awake()
     {
@@ -40,11 +45,19 @@ public class EscapeMenuManager : MonoBehaviour
 
     public void StartNetworkAsHost()
     {
+        // LET PLAYERS ON OTHER PCS JOIN, NOT JUST ONES ON THIS PC
+        Utility_NetworkConnection.SetHostToAcceptPlayersFromOtherPCs();
         NetworkManager.Singleton.StartHost();
     }
 
     public void ConnectAsClient()
     {
+        // JOIN THE HOST WHOSE IP ADDRESS WAS TYPED IN (IF THERE IS AN ADDRESS FIELD AND IT IS NOT EMPTY)
+        if (hostAddressInputField != null)
+        {
+            Utility_NetworkConnection.SetHostAddressToJoin(hostAddressInputField.text);
+        }
+
         PlayerUIManager.instance.SetStartGameAsClient();
     }
 

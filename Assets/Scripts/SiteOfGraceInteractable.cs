@@ -59,15 +59,30 @@ public class SiteOfGraceInteractable : Interactable
 
     public override void OnNetworkDespawn()
     {
-        base.OnNetworkSpawn();
+        base.OnNetworkDespawn();
 
         isActivated.OnValueChanged -= OnIsActivatedChanged;
     }
 
+    // THE SITE OF GRACE IS OWNED BY THE SERVER, SO ONLY THE SERVER CAN CHANGE "isActivated". CLIENTS ASK THE SERVER TO DO IT
+    // (WHEN THE HOST CALLS A SERVER RPC IT RUNS STRAIGHT AWAY ON THE HOST)
+    [ServerRpc(RequireOwnership = false)]
+    private void ActivateSiteOfGraceServerRpc()
+    {
+        isActivated.Value = true;
+    }
+
+    // ONLY THE SERVER CAN DESPAWN AND RESPAWN THE ENEMIES, SO A CLIENT RESTING HERE ASKS THE SERVER TO RESET THEM
+    [ServerRpc(RequireOwnership = false)]
+    private void ResetAllCharactersServerRpc()
+    {
+        WorldAIManager.instance.ResetAllCharacters();
+    }
+
     private void RestoreSiteOfGrace(PlayerManager player)
     {
-        
-        isActivated.Value = true;
+
+        ActivateSiteOfGraceServerRpc();
 
         // if our save file contains info on this site, we remove it and then add it as activated
         if (WorldSaveGameManager.instance.currentCharacterData.siteOfGrace.ContainsKey(siteOfGraceID) )
@@ -99,8 +114,8 @@ public class SiteOfGraceInteractable : Interactable
         // WE RESPAWN HERE IF WE DIE
         player.SetRespawnPosition(player.transform.position);
 
-        // reset monsters, character location
-        WorldAIManager.instance.ResetAllCharacters();
+        // reset monsters, character location (done by the server, see ResetAllCharactersServerRpc)
+        ResetAllCharactersServerRpc();
     }
 
     private IEnumerator WaitForAnimationAndPopUpThenRestoreCollider()

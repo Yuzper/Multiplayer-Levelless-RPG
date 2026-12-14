@@ -94,8 +94,7 @@ public class WorldAIManager : MonoBehaviour
 
     public void ResetAllCharacters()
     {
-        // ONLY THE SERVER CAN DESPAWN AND SPAWN NETWORK OBJECTS (A CLIENT RESTING AT A SITE OF GRACE GOT AN ERROR HERE)
-        // TODO LET CLIENTS ASK THE SERVER TO RESET THE CHARACTERS WITH A SERVER RPC
+        // ONLY THE SERVER CAN DESPAWN AND SPAWN NETWORK OBJECTS. CLIENTS RESTING AT A SITE OF GRACE GO THROUGH ITS SERVER RPC
         if (!NetworkManager.Singleton.IsServer) return;
 
         DespawnAllCharacters();

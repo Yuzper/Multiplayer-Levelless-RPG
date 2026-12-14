@@ -30,17 +30,9 @@ public class AICharacterAnimatorManager : CharacterAnimatorManager
         else
         {
             // client
-            if (!aiCharacter.characterLocomotionManager.isGrounded)
-                return;
-
-            Vector3 velocity = aiCharacter.animator.deltaPosition;
-
-            aiCharacter.characterController.Move(velocity);
-            aiCharacter.transform.position = Vector3.SmoothDamp(transform.position,
-                aiCharacter.characterNetworkManager.networkPosition.Value,
-                ref aiCharacter.characterNetworkManager.networkPositionVelocity,
-                aiCharacter.characterNetworkManager.networkPositionSmoothTime);
-            aiCharacter.transform.rotation *= aiCharacter.animator.deltaRotation;
+            // WE DO NOT APPLY ROOT MOTION HERE. CharacterManager.Update ALREADY MOVES AND ROTATES THIS A.I TOWARDS ITS NETWORK POSITION AND ROTATION.
+            // MOVING IT WITH ROOT MOTION AND A SECOND SMOOTH DAMP (SHARING THE SAME VELOCITY) MADE ENEMIES JITTER ON CLIENTS.
+            // HAVING THIS METHOD STILL MATTERS: IT STOPS THE ANIMATOR FROM MOVING THE A.I BY ITSELF
         }
     }
 }

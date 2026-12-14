@@ -42,6 +42,8 @@ public class TitleScreenManager : MonoBehaviour
     }
     public void StartNetworkAsHost()
     {
+        // LET PLAYERS ON OTHER PCS JOIN, NOT JUST ONES ON THIS PC
+        Utility_NetworkConnection.SetHostToAcceptPlayersFromOtherPCs();
         NetworkManager.Singleton.StartHost();
     }
 

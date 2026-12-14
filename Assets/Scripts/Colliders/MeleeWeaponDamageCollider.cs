@@ -39,8 +39,11 @@ public class MeleeWeaponDamageCollider : DamageCollider
             
             contactPoint = other.gameObject.GetComponent<Collider>().ClosestPointOnBounds(transform.position);
 
-            // Check if we can damage this target based on friendly fire
-            // Check if target is blocking
+            // Check if we can damage this target based on friendly fire (co-op players are on the same team, so they can't hit each other)
+            if (!WorldUtilityManager.instance.CanIDamageThisTarget(characterCausingDamage.characterGroup, damageTarget.characterGroup)) return;
+
+            // Check if target is blocking (if they block, they are added to "charactersDamaged", so DamageTarget below does nothing)
+            CheckForBlock(damageTarget);
 
             DamageTarget(damageTarget);
         }
@@ -64,6 +67,7 @@ public class MeleeWeaponDamageCollider : DamageCollider
         damageEffect.physicalDamage = physicalDamage;
         damageEffect.magicDamage = magicDamage;
         damageEffect.fireDamage = fireDamage;
+        damageEffect.lightningDamage = lightningDamage;
         damageEffect.holyDamage = holyDamage;
         damageEffect.poiseDamage = poiseDamage;
         damageEffect.contactPoint = contactPoint;
@@ -120,6 +124,7 @@ public class MeleeWeaponDamageCollider : DamageCollider
                 damageEffect.physicalDamage,
                 damageEffect.magicDamage,
                 damageEffect.fireDamage,
+                damageEffect.lightningDamage,
                 damageEffect.holyDamage,
                 damageEffect.poiseDamage,
                 damageEffect.angleHitFrom,
@@ -134,6 +139,7 @@ public class MeleeWeaponDamageCollider : DamageCollider
         damage.physicalDamage *= modifier;
         damage.magicDamage *= modifier;
         damage.fireDamage *= modifier;
+        damage.lightningDamage *= modifier;
         damage.holyDamage *= modifier;
         damage.poiseDamage *= modifier;
     }

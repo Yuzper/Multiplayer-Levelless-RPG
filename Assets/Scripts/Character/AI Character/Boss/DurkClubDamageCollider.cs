@@ -28,6 +28,7 @@ using UnityEngine;
             damageEffect.physicalDamage = physicalDamage;
             damageEffect.magicDamage = magicDamage;
             damageEffect.fireDamage = fireDamage;
+            damageEffect.lightningDamage = lightningDamage;
             damageEffect.holyDamage = holyDamage;
             damageEffect.contactPoint = contactPoint;
             damageEffect.angleHitFrom = Vector3.SignedAngle(bossCharacter.transform.forward, damageTarget.transform.forward, Vector3.up);
@@ -60,6 +61,7 @@ using UnityEngine;
                     damageEffect.physicalDamage,
                     damageEffect.magicDamage,
                     damageEffect.fireDamage,
+                    damageEffect.lightningDamage,
                     damageEffect.holyDamage,
                     damageEffect.poiseDamage,
                     damageEffect.angleHitFrom,

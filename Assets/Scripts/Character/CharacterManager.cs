@@ -36,7 +36,7 @@ public class CharacterManager : NetworkBehaviour
     // Start is called before the first frame update
     protected virtual void Awake()
     {
-        DontDestroyOnLoad(this);
+        // ONLY PLAYERS ARE KEPT BETWEEN SCENES (SEE PlayerManager.Awake). A.I CHARACTERS BELONG TO THEIR SCENE
 
         characterController = GetComponent<CharacterController>();
         animator = GetComponent<Animator>();

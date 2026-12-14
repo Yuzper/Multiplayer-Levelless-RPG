@@ -25,6 +25,9 @@ public class PlayerManager : CharacterManager
     {
         base.Awake();
 
+        // THE PLAYER IS KEPT WHEN SCENES CHANGE (MAIN MENU -> WORLD). THIS USED TO BE IN CharacterManager, WHICH ALSO KEPT EVERY ENEMY
+        DontDestroyOnLoad(gameObject);
+
         // DO MORE FOR PLAYER
         playerLocomotionManager = GetComponent<PlayerLocomotionManager>();
         playerAnimatorManager = GetComponent<PlayerAnimatorManager>();

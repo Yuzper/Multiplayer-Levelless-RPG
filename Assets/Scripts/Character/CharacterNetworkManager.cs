@@ -188,6 +188,7 @@ public class CharacterNetworkManager : NetworkBehaviour
         float physicalDamage,
         float magicDamage,
         float fireDamage,
+        float lightningDamage,
         float holyDamage,
         float poiseDamage,
         float angleHitFrom,
@@ -197,7 +198,7 @@ public class CharacterNetworkManager : NetworkBehaviour
     {
         if (IsServer)
         {
-            NotifyTheServerOfCharacterDamageClientRpc(damagedCharacterID, characterCausingDamageID, physicalDamage, magicDamage, fireDamage, holyDamage, poiseDamage, angleHitFrom, contactPointX, contactPointY, contactPointZ);
+            NotifyTheServerOfCharacterDamageClientRpc(damagedCharacterID, characterCausingDamageID, physicalDamage, magicDamage, fireDamage, lightningDamage, holyDamage, poiseDamage, angleHitFrom, contactPointX, contactPointY, contactPointZ);
         }
     }
 
@@ -208,6 +209,7 @@ public class CharacterNetworkManager : NetworkBehaviour
         float physicalDamage,
         float magicDamage,
         float fireDamage,
+        float lightningDamage,
         float holyDamage,
         float poiseDamage,
         float angleHitFrom,
@@ -215,7 +217,7 @@ public class CharacterNetworkManager : NetworkBehaviour
         float contactPointY,
         float contactPointZ)
     {
-        ProcessCharacterDamageFromServer(damagedCharacterID, characterCausingDamageID, physicalDamage, magicDamage, fireDamage, holyDamage, poiseDamage, angleHitFrom, contactPointX, contactPointY, contactPointZ);
+        ProcessCharacterDamageFromServer(damagedCharacterID, characterCausingDamageID, physicalDamage, magicDamage, fireDamage, lightningDamage, holyDamage, poiseDamage, angleHitFrom, contactPointX, contactPointY, contactPointZ);
     }
 
     public void ProcessCharacterDamageFromServer(
@@ -224,6 +226,7 @@ public class CharacterNetworkManager : NetworkBehaviour
         float physicalDamage,
         float magicDamage,
         float fireDamage,
+        float lightningDamage,
         float holyDamage,
         float poiseDamage,
         float angleHitFrom,
@@ -238,6 +241,7 @@ public class CharacterNetworkManager : NetworkBehaviour
         damageEffect.physicalDamage = physicalDamage;
         damageEffect.magicDamage = magicDamage;
         damageEffect.fireDamage = fireDamage;
+        damageEffect.lightningDamage = lightningDamage;
         damageEffect.holyDamage = holyDamage;
         damageEffect.poiseDamage = poiseDamage;
         damageEffect.angleHitFrom = angleHitFrom;

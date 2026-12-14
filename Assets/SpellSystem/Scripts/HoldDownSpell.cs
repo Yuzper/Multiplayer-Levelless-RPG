@@ -41,9 +41,10 @@ public class HoldDownSpell : BaseSpell
         {
             // Check if testBool is true
             // TODO castSpellHold should be a networkVariable if its imlemented like this.
-            if (character.characterNetworkManager.isHoldingDownSpell.Value && character.characterNetworkManager.currentMana.Value >= character.characterSpellManager.equippedSpell.manaCost)
+            // USE THIS SPELL'S OWN MANA COST: THE CASTER'S "equippedSpell" IS CLEARED RIGHT AFTER THE SPELL IS SPAWNED
+            if (character.characterNetworkManager.isHoldingDownSpell.Value && character.characterNetworkManager.currentMana.Value >= manaCost)
             {
-                character.characterNetworkManager.currentMana.Value -= character.characterSpellManager.equippedSpell.manaCost;
+                character.characterNetworkManager.currentMana.Value -= manaCost;
             }
             else
             {

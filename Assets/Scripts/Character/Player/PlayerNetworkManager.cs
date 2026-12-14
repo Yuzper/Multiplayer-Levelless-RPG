@@ -163,7 +163,8 @@ public void SetNewMaxHealthValue(int oldConstitution, int newConstitution)
     {
         if (clientID != NetworkManager.Singleton.LocalClientId)
         {
-            player.characterSpellManager.equippedSpell = player.characterSpellManager.spell_List[spellID];
+            // EACH CASTER GETS ITS OWN COPY OF THE SPELL (SEE "GetSpellCopyByIndex")
+            player.characterSpellManager.equippedSpell = player.characterSpellManager.GetSpellCopyByIndex(spellID);
         }
     }
 

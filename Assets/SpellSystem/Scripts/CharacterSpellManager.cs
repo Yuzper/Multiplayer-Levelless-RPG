@@ -66,7 +66,7 @@ public class CharacterSpellManager : NetworkBehaviour
 
         if (index >= 0 && index < spell_List.Count)
         {
-            equippedSpell = spell_List[index];
+            equippedSpell = GetSpellCopyByIndex(index);
             ((PlayerNetworkManager)character.characterNetworkManager).NotifyTheServerOfSpellEquipServerRpc(NetworkManager.Singleton.LocalClientId,index);
             PlayerUIManager.instance.playerUIHudManager.equippedSpellsUIBar.UpdateEquippedSpellsImage(equippedSpell.spellImage, 0);
             Debug.Log("EQUIPTED SPELL" + equippedSpell);
@@ -77,6 +77,19 @@ public class CharacterSpellManager : NetworkBehaviour
         }
     }
 
+
+    // EACH CASTER GETS ITS OWN COPY OF THE SPELL, BECAUSE A SPELL REMEMBERS WHO CAST IT AND WHAT IT SPAWNED.
+    // EQUIPPING THE SHARED ASSET LET TWO PLAYERS CASTING THE SAME SPELL OVERWRITE EACH OTHER'S DATA
+    public BaseSpell GetSpellCopyByIndex(int index)
+    {
+        if (index < 0 || index >= spell_List.Count)
+        {
+            Debug.LogError("Invalid spell index: " + index);
+            return null;
+        }
+
+        return Instantiate(spell_List[index]);
+    }
 
     protected void SpawnSpellTwordsTargetIfPossible()
     {
@@ -95,10 +108,21 @@ public class CharacterSpellManager : NetworkBehaviour
 
         Vector3 cameraDirection = character.characterNetworkManager.directionLooking.Value;
 
-        var target = PlayerCamera.instance.player.playerCombatManager?.currentTarget?.characterCombatManager?.lockOnTransform;
-        if (target)
+        // AIM AT THE CASTER'S OWN LOCK ON TARGET (IT IS SYNCED FOR OTHER PLAYERS), NOT AT THE LOCAL PLAYER'S TARGET.
+        // THIS RUNS ON EVERY MACHINE, SO USING THE LOCAL PLAYER'S TARGET SENT ANOTHER PLAYER'S SPELL AT THE WRONG ENEMY
+        Transform target = null;
+        if (character.characterNetworkManager.isLockedOn.Value && character.characterCombatManager.currentTarget != null)
         {
-            PlayerUIManager.instance.playerUIHudManager.ToggleCrosshairOff(); // Turn off Crosshair
+            target = character.characterCombatManager.currentTarget.characterCombatManager.lockOnTransform;
+        }
+
+        if (target != null)
+        {
+            // ONLY THE CASTER'S OWN HUD SHOULD HIDE ITS CROSSHAIR
+            if (character.IsOwner)
+            {
+                PlayerUIManager.instance.playerUIHudManager.ToggleCrosshairOff(); // Turn off Crosshair
+            }
             cameraDirection = (target.position - rightHand.position).normalized;
         }
 
@@ -109,7 +133,7 @@ public class CharacterSpellManager : NetworkBehaviour
         if (equippedSpell.spawnAtTarget)
         {
             RaycastHit hit;
-            if (target)
+            if (target != null)
             {
                 if(Physics.Raycast(target.position, Vector3.down, out hit, 100f))
                 {

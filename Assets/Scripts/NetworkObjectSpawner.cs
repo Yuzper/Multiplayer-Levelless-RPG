@@ -27,7 +27,8 @@ public class NetworkObjectSpawner : MonoBehaviour
             instantiatedGameObject = Instantiate(networkGameObject);
             instantiatedGameObject.transform.position = transform.position;
             instantiatedGameObject.transform.rotation = transform.rotation;
-            instantiatedGameObject.GetComponent<NetworkObject>().Spawn();
+            // "true" = DESTROY WITH SCENE, SO THIS OBJECT IS REMOVED WHEN WE LOAD ANOTHER SCENE INSTEAD OF STAYING AROUND IN IT
+            instantiatedGameObject.GetComponent<NetworkObject>().Spawn(true);
         }
     }
 
