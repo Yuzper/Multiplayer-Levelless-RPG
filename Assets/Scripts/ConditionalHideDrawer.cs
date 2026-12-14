@@ -1,5 +1,7 @@
 using UnityEngine;
+#if UNITY_EDITOR
 using UnityEditor;
+#endif
 
 public class ConditionalHideAttribute : PropertyAttribute
 {
@@ -11,6 +13,8 @@ public class ConditionalHideAttribute : PropertyAttribute
     }
 }
 
+// The drawer uses editor-only APIs, so it is excluded from player builds. The attribute above stays available at runtime.
+#if UNITY_EDITOR
 [CustomPropertyDrawer(typeof(ConditionalHideAttribute))]
 public class ConditionalHideDrawer : PropertyDrawer
 {
@@ -64,3 +68,4 @@ public class ConditionalHideDrawer : PropertyDrawer
         return enabled;
     }
 }
+#endif

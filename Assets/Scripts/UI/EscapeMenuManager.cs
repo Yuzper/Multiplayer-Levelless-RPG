@@ -66,6 +66,16 @@ public class EscapeMenuManager : MonoBehaviour
         // OPEN ESCAPE MENU
         escapeMenu.SetActive(true);
 
+        // STOP CLICKS ON THE MENU FROM ALSO ATTACKING (THIS ALSO ENDS ANY RUNE DRAWING, WHICH LOCKS THE CURSOR, SO IT MUST HAPPEN BEFORE WE UNLOCK IT)
+        if (PlayerInputManager.instance != null)
+        {
+            PlayerInputManager.instance.SetPlayerActionsEnabled(false);
+        }
+
+        // FREE THE CURSOR SO THE MENU BUTTONS CAN BE CLICKED
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+
         // SELECT THE CONTINUE BUTTON FIRST
         ContinueGameButton.Select();
     }
@@ -74,6 +84,14 @@ public class EscapeMenuManager : MonoBehaviour
     {
         // CLOSE ESCAPE MENU
         escapeMenu.SetActive(false);
+
+        // BACK TO PLAYING: LOCK THE CURSOR AND TURN ACTIONS BACK ON
+        Cursor.lockState = CursorLockMode.Locked;
+
+        if (PlayerInputManager.instance != null)
+        {
+            PlayerInputManager.instance.SetPlayerActionsEnabled(true);
+        }
     }
 
 
@@ -85,6 +103,9 @@ public class EscapeMenuManager : MonoBehaviour
     public void ReturnToMainMenu()
     {
         CloseEscapeMenu();
+        // CLOSING THE MENU LOCKED THE CURSOR, BUT THE MAIN MENU NEEDS IT FREE
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
         NetworkManager.Singleton.Shutdown();
         AsyncOperation asyncOperation = SceneManager.LoadSceneAsync(0); // Index 0 is Main Menu
     }

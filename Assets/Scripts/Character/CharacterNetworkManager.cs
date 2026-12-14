@@ -63,7 +63,10 @@ public class CharacterNetworkManager : NetworkBehaviour
 
     public virtual void CheckHP(float oldValue, float newValue)
     {
-        if (currentHealth.Value <= 0)
+        // ONLY START THE DEATH EVENT WHEN HEALTH DROPS FROM ABOVE 0 TO 0 OR LESS.
+        // THE A.I DEATH EVENT SETS HEALTH BACK TO 0 FROM A NEGATIVE VALUE, WHICH USED TO START A SECOND DEATH EVENT
+        // (DEATH ANIMATION PLAYED TWICE, BOSSES SAVED AND SHOWED "GREAT FOE FELLED" TWICE)
+        if (newValue <= 0 && oldValue > 0)
         {
             StartCoroutine(character.ProcessDeathEvent());
         }

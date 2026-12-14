@@ -42,7 +42,8 @@ public class PlayerNetworkManager : CharacterNetworkManager
 
     public override void CheckHP(float oldValue, float newValue)
     {
-        if (currentHealth.Value <= (maxHealth.Value * 0.1f) && currentHealth.Value >= 0) // If player has less than 10% of maxHealth but not 0.
+        // If player has less than 10% of maxHealth but is still alive. Only the owner gets the pop up, otherwise everyone sees "Low Health!" when another player is low
+        if (IsOwner && currentHealth.Value <= (maxHealth.Value * 0.1f) && currentHealth.Value > 0)
         {
             PlayerUIManager.instance.playerUIPopUpManager.SendAbilityAndResourceErrorPopUp("Low Health!", true, false, false);
         }
@@ -61,7 +62,7 @@ public void SetNewMaxHealthValue(int oldConstitution, int newConstitution)
     public void SetNewMaxManaValue(int oldIntelligence, int newIntelligence)
     {
         maxMana.Value = player.playerStatsManager.CalculateManaBasedOnIntelligence(newIntelligence);
-        PlayerUIManager.instance.playerUIHudManager.SetMaxStaminaValue(maxMana.Value);
+        PlayerUIManager.instance.playerUIHudManager.SetMaxManaValue(maxMana.Value);
         currentMana.Value = maxMana.Value; // When setting new max fill resource bar to max like a level up
     }
     public void SetNewMaxStaminaValue(int oldEndurance, int newEndurance)

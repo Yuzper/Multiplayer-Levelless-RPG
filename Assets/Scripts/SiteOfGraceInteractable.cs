@@ -76,6 +76,9 @@ public class SiteOfGraceInteractable : Interactable
         }
         WorldSaveGameManager.instance.currentCharacterData.siteOfGrace.Add(siteOfGraceID, true);
 
+        // WE RESPAWN HERE IF WE DIE
+        player.SetRespawnPosition(player.transform.position);
+
         player.playerAnimatorManager.PlayerTargetActionAnimation("Active_Site_Of_Grace_01", true);
         // TODO hide weapon models
 
@@ -93,6 +96,8 @@ public class SiteOfGraceInteractable : Interactable
         player.playerNetworkManager.currentStamina.Value = player.playerNetworkManager.maxStamina.Value;
         player.playerNetworkManager.currentMana.Value = player.playerNetworkManager.maxMana.Value;
 
+        // WE RESPAWN HERE IF WE DIE
+        player.SetRespawnPosition(player.transform.position);
 
         // reset monsters, character location
         WorldAIManager.instance.ResetAllCharacters();

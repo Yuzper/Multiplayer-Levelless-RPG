@@ -52,8 +52,8 @@ public class TitleScreenManager : MonoBehaviour
 
     public void OpenLoadGameMenu()
     {
-        // CLOSE MAIN MENU
-        titleScreenLoadMenu.SetActive(false);
+        // CLOSE MAIN MENU (THIS USED TO DISABLE THE LOAD MENU INSTEAD, SO THE MAIN MENU STAYED VISIBLE BEHIND IT)
+        titleScreenMainMenu.SetActive(false);
 
         // OPEN LOAD MENU
         titleScreenLoadMenu.SetActive(true);

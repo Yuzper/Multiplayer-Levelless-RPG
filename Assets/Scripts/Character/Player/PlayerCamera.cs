@@ -47,6 +47,9 @@ public class PlayerCamera : MonoBehaviour
     public float maxZoom = 60f;
     private float targetZoom;
 
+    // THE SPEEDS AND SMOOTHING FACTORS ABOVE WERE TUNED AT 60 FPS. WE SCALE BY THIS SO THE CAMERA FEELS THE SAME AT EVERY FRAME RATE
+    private const float tunedFrameRate = 60f;
+
     private void Awake()
     {
         if (instance == null)
@@ -79,7 +82,8 @@ public class PlayerCamera : MonoBehaviour
 
     private void HandleFollowTarget()
     {
-        Vector3 targetCameraPosition = Vector3.SmoothDamp(transform.position, player.transform.position, ref cameraVelocity, cameraSmoothSpeed * Time.deltaTime);
+        // SMOOTH TIME IS IN SECONDS, SO IT MUST NOT SHRINK WITH DELTA TIME (THAT MADE THE CAMERA CATCH UP FASTER AT HIGH FPS)
+        Vector3 targetCameraPosition = Vector3.SmoothDamp(transform.position, player.transform.position, ref cameraVelocity, cameraSmoothSpeed / tunedFrameRate);
         transform.position = targetCameraPosition;
     }
 
@@ -100,34 +104,43 @@ public class PlayerCamera : MonoBehaviour
 
     private void HandleRotations()
     {
-        // IF LOCKED ON, FORCE ROTATION TOWARDS TARGET
-        if (player.playerNetworkManager.isLockedOn.Value)
+        // IF LOCKED ON, FORCE ROTATION TOWARDS TARGET (THE TARGET CAN BE DESPAWNED WHILE WE ARE LOCKED ON, SO WE CHECK IT STILL EXISTS)
+        if (player.playerNetworkManager.isLockedOn.Value && player.playerCombatManager.currentTarget != null)
         {
+            // TURN THE PER-FRAME FOLLOW FACTOR INTO ONE THAT GIVES THE SAME RESULT PER SECOND AT ANY FRAME RATE
+            float lockOnFollowFactor = GetFrameRateIndependentLerpFactor(lockOnTargetFollowSpeed);
+
             // THIS ROTATES THIS GAMEOBJECT
             Vector3 rotationDirection = player.playerCombatManager.currentTarget.characterCombatManager.lockOnTransform.position - transform.position;
             rotationDirection.Normalize();
             rotationDirection.y = 0;
             Quaternion targetRotation = Quaternion.LookRotation(rotationDirection);
-            transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, lockOnTargetFollowSpeed);
+            transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, lockOnFollowFactor);
 
             // THIS ROTATES THE PIVOT OBJECT
             rotationDirection = player.playerCombatManager.currentTarget.characterCombatManager.lockOnTransform.position - cameraPivotTransform.position;
             rotationDirection.Normalize();
 
             targetRotation = Quaternion.LookRotation(rotationDirection);
-            cameraPivotTransform.transform.rotation = Quaternion.Slerp(cameraPivotTransform.rotation, targetRotation, lockOnTargetFollowSpeed);
+            cameraPivotTransform.transform.rotation = Quaternion.Slerp(cameraPivotTransform.rotation, targetRotation, lockOnFollowFactor);
 
             // SAVE OUR ROTATIONS TO OUR LOOK ANGLES, SO WHEN WE UNLOCK IT DOESNT SNAP TOO FAR AWAY
+            // THE PITCH LIVES ON THE PIVOT, NOT ON THIS GAMEOBJECT (WHICH ONLY YAWS), AND EULER ANGLES ARE 0-360 SO WE CONVERT TO -180..180
             leftAndRightLookAngle = transform.eulerAngles.y;
-            upAndDownLookAngle = transform.eulerAngles.x;
+            float pivotPitch = cameraPivotTransform.localEulerAngles.x;
+            if (pivotPitch > 180)
+                pivotPitch -= 360;
+            upAndDownLookAngle = Mathf.Clamp(pivotPitch, minimumPivot, maximumPivot);
         }
         // ELSE ROTATE REGULARLY IF ESCAPE MENU IS NOT OPEN
         else if (!EscapeMenuManager.instance.escapeMenu.gameObject.activeSelf)
         {
+            // MOUSE DELTA IS ALREADY "HOW FAR THE MOUSE MOVED THIS FRAME", SO WE DO NOT MULTIPLY BY DELTA TIME
+            // (DOING SO MADE THE CAMERA TURN SLOWER THE HIGHER THE FRAME RATE)
             // ROTATE LEFT AND RIGHT BASED ON HORIZONTAL MOVEMENT OF THE MOUSE
-            leftAndRightLookAngle += (PlayerInputManager.instance.cameraHorizontalInput * leftAndRightRotationSpeed) * Time.deltaTime;
+            leftAndRightLookAngle += (PlayerInputManager.instance.cameraHorizontalInput * leftAndRightRotationSpeed) / tunedFrameRate;
             // ROTATE UP AND DOWN BASED ON VERTICAL MOVEMENT OF THE MOUSE
-            upAndDownLookAngle -= (PlayerInputManager.instance.cameraVerticalInput * upAndDownRotationSpeed) * Time.deltaTime;
+            upAndDownLookAngle -= (PlayerInputManager.instance.cameraVerticalInput * upAndDownRotationSpeed) / tunedFrameRate;
             // CLAMP THE UP AND DOWN LOOK ANGLE BETWEEN A MIN AND MAX VALUE
             upAndDownLookAngle = Mathf.Clamp(upAndDownLookAngle, minimumPivot, maximumPivot);
 
@@ -168,9 +181,16 @@ public class PlayerCamera : MonoBehaviour
         {
             targetCameraZPosition = -cameraCollisionRadius;
         }
-        // WE APPLY OUR FINAL POSITION USING A LERP OVER A TIME OF 0.2F
-        cameraObjectPosition.z = Mathf.Lerp(cameraObject.transform.localPosition.z, targetCameraZPosition, 0.2f);
+        // WE APPLY OUR FINAL POSITION USING A LERP OF 0.2F PER FRAME (AT 60 FPS)
+        cameraObjectPosition.z = Mathf.Lerp(cameraObject.transform.localPosition.z, targetCameraZPosition, GetFrameRateIndependentLerpFactor(0.2f));
         cameraObject.transform.localPosition = cameraObjectPosition;
+    }
+
+    // A LERP FACTOR LIKE 0.2 MEANS "MOVE 20% OF THE WAY EACH FRAME", SO IT MOVES FASTER AT HIGHER FRAME RATES.
+    // THIS RETURNS THE FACTOR THAT COVERS THE SAME DISTANCE PER SECOND AS THE ORIGINAL VALUE DID AT 60 FPS.
+    private float GetFrameRateIndependentLerpFactor(float factorPerFrameAt60)
+    {
+        return 1 - Mathf.Pow(1 - Mathf.Clamp01(factorPerFrameAt60), Time.deltaTime * tunedFrameRate);
     }
 
     public void HandleLocatingLockOnTarget()

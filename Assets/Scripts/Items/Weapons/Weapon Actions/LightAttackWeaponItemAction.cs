@@ -28,7 +28,8 @@ public class LightAttackWeaponItemAction : WeaponItemAction
         if (playerPerformingAction.isDancing) return;
         if (!playerPerformingAction.characterLocomotionManager.isGrounded) return;
         // MAKES SURE ACTION CAN'T BE PERFORMED IF STAMINA IS LOWER THAN WHAT'S REQUIRED FOR THAT ACTION
-        if (playerPerformingAction.playerNetworkManager.currentStamina.Value < playerPerformingAction.playerCombatManager.CalculateStaminaForAttack(playerPerformingAction.playerCombatManager.currentAttackType))
+        // WE CHECK THE COST OF THE ATTACK WE ARE ABOUT TO PERFORM ("currentAttackType" IS STILL THE PREVIOUS ATTACK AT THIS POINT)
+        if (playerPerformingAction.playerNetworkManager.currentStamina.Value < playerPerformingAction.playerCombatManager.CalculateStaminaForAttack(GetAttackTypeToPerform(playerPerformingAction)))
         {
             PlayerUIManager.instance.playerUIPopUpManager.SendAbilityAndResourceErrorPopUp("Not Enough Stamina!", false, false, true);
             return;
@@ -63,6 +64,22 @@ public class LightAttackWeaponItemAction : WeaponItemAction
 
         //if (playerPerformingAction.playerNetworkManager.currentStamina.Value <= 0) return;
         PerformLightAttack(playerPerformingAction, weaponPerformingAction);
+    }
+
+    // MATCHES THE CHECKS IN "AttemptToPerformAction", SO THE STAMINA CHECK USES THE ATTACK THAT WILL ACTUALLY BE PERFORMED
+    // (LIGHT ATTACK 01, 02 AND 03 ALL COST THE SAME, SO 01 STANDS IN FOR THE WHOLE COMBO)
+    private AttackType GetAttackTypeToPerform(PlayerManager playerPerformingAction)
+    {
+        if (playerPerformingAction.characterNetworkManager.isSprinting.Value)
+            return AttackType.RunningAttack01;
+
+        if (playerPerformingAction.characterCombatManager.canPerformRollingAttack)
+            return AttackType.RollingAttack01;
+
+        if (playerPerformingAction.characterCombatManager.canPerformBackstepAttack)
+            return AttackType.BackstepAttack01;
+
+        return AttackType.LightAttack01;
     }
 
     private void PerformLightAttack(PlayerManager playerPerformingAction, WeaponItems weaponPerformingAction)

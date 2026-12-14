@@ -116,17 +116,44 @@ public class PlayerInputManager : MonoBehaviour
             {
                 playerControls.Enable();
             }
+
+            // LOCK AND HIDE THE CURSOR WHILE PLAYING, SO MOVING THE CAMERA NEVER DRAGS IT OUT OF THE WINDOW
+            // (IT IS UNLOCKED AGAIN WHILE DRAWING A RUNE AND WHILE THE ESCAPE MENU IS OPEN)
+            Cursor.lockState = CursorLockMode.Locked;
         }
         // OTHERWISE WE MUST BE AT THE MAIN MENU, DISABLE OUR PLAYERS CONTROLS
         // THIS IS SO OUR PLAYER CANT MOVE AROUND IF WE ENTER THINGS LIKE A CHARACTER CREATION MENU ETC...
         else
         {
             instance.enabled = false;
-            
+
             if (playerControls != null)
             {
                 playerControls.Disable();
             }
+
+            // THE MAIN MENU NEEDS A FREE, VISIBLE CURSOR
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+        }
+    }
+
+    // WHILE THE ESCAPE MENU IS OPEN, CLICKS AND KEYS ARE MEANT FOR THE MENU, SO WE TURN OFF ACTIONS (ATTACKS, DODGE, ETC.) AND SPELL DRAWING.
+    // MOVEMENT STAYS ON, BECAUSE THE GAME DOES NOT PAUSE IN MULTIPLAYER
+    public void SetPlayerActionsEnabled(bool actionsEnabled)
+    {
+        if (playerControls == null) return;
+
+        if (actionsEnabled)
+        {
+            playerControls.PlayerActions.Enable();
+            playerControls.PlayerSpellcasting.Enable();
+        }
+        else
+        {
+            // DISABLING AN ACTION MAP CANCELS HELD INPUTS (SPRINT, BLOCK, DRAWING), SO THE PLAYER DOES NOT GET STUCK DOING THEM
+            playerControls.PlayerActions.Disable();
+            playerControls.PlayerSpellcasting.Disable();
         }
     }
 
@@ -208,6 +235,12 @@ public class PlayerInputManager : MonoBehaviour
             if (focus)
             {
                 playerControls.Enable();
+
+                // ENABLE() TURNS ON EVERY ACTION MAP, SO KEEP ACTIONS OFF IF THE ESCAPE MENU IS STILL OPEN
+                if (EscapeMenuManager.instance != null && EscapeMenuManager.instance.escapeMenu.activeSelf)
+                {
+                    SetPlayerActionsEnabled(false);
+                }
             }
             else
             {
@@ -311,7 +344,13 @@ public class PlayerInputManager : MonoBehaviour
         if (player.playerNetworkManager.isLockedOn.Value)
         {
             TutorialManager.instance.TurnTutorialOn("lockOn");
-            if (player.playerCombatManager.currentTarget.isDead.Value)
+
+            // IF OUR TARGET WAS DESPAWNED (E.G. ENEMIES WERE RESET), UNLOCK BEFORE WE TRY TO READ ANYTHING FROM IT
+            if (player.playerCombatManager.currentTarget == null)
+            {
+                player.playerNetworkManager.isLockedOn.Value = false;
+            }
+            else if (player.playerCombatManager.currentTarget.isDead.Value)
             {
                 // THIS ASSURES US THAT THE COROUTINE NEVER RUNS MULTIPLE TIMES OVERLAPPING ITSELF
                 if (lockOnCoroutine != null)
@@ -321,11 +360,6 @@ public class PlayerInputManager : MonoBehaviour
 
                 // ATTEMPT TO FIND NEW TARGET
                 lockOnCoroutine = StartCoroutine(PlayerCamera.instance.WaitThenFindNewTarget());
-            }
-
-            if (player.playerCombatManager.currentTarget == null)
-            {
-                player.playerNetworkManager.isLockedOn.Value = false;
             }
         }
 

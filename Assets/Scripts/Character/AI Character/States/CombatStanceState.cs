@@ -37,7 +37,8 @@ public class CombatStanceState : AIState
         {
             if (!aiCharacter.aiCharacterNetworkManager.isMoving.Value)
             {
-                if (aiCharacter.aICharacterCombatManager.viewableAngle < -30 || aiCharacter.aICharacterCombatManager.viewableAngle > -30)
+                // ONLY PIVOT WHEN THE TARGET IS MORE THAN 30 DEGREES TO EITHER SIDE (THIS SAID "> -30", WHICH IS ALWAYS TRUE TOGETHER WITH "< -30")
+                if (aiCharacter.aICharacterCombatManager.viewableAngle < -30 || aiCharacter.aICharacterCombatManager.viewableAngle > 30)
                     aiCharacter.aICharacterCombatManager.PivotTowardsTarget(aiCharacter);
             }
         }

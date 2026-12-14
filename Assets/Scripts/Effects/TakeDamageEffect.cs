@@ -60,17 +60,19 @@ public class TakeDamageEffect : InstantCharacterEffect
 
     private void CalculateDamage(CharacterManager character)
     {
-        if (!character.IsOwner) return; // Only owner can modify
-
-        if (characterCausingDamage != null)
-        {
-
-        }
-
+        // Every machine works out the final damage (it is only a sum of values every machine received),
+        // so the floating damage text shows the right number for everyone, not just the owner
         finalDamageDealt = Mathf.RoundToInt(physicalDamage + magicDamage + fireDamage + lightningDamage + holyDamage);
         if (finalDamageDealt <= 0)
         {
             finalDamageDealt = 1; // Always deal at least 1 damage, might change later
+        }
+
+        if (!character.IsOwner) return; // Only owner can modify health and poise
+
+        if (characterCausingDamage != null)
+        {
+
         }
 
         character.characterNetworkManager.currentHealth.Value -= finalDamageDealt;
@@ -134,12 +136,12 @@ public class TakeDamageEffect : InstantCharacterEffect
                 // Play back animation
                 damageAnimation = character.characterAnimatorManager.GetRandomAnimationFromList(character.characterAnimatorManager.forward_Medium_Damage);
             }
-            else if (angleHitFrom >= -144 && angleHitFrom <= -45)
+            else if (angleHitFrom > -145 && angleHitFrom <= -45)
             {
                 // Play left animation
                 damageAnimation = character.characterAnimatorManager.GetRandomAnimationFromList(character.characterAnimatorManager.left_Medium_Damage);
             }
-            else if (angleHitFrom >= 45 && angleHitFrom <= 144)
+            else if (angleHitFrom >= 45 && angleHitFrom < 145)
             {
                 //Play right animation
                 damageAnimation = character.characterAnimatorManager.GetRandomAnimationFromList(character.characterAnimatorManager.right_Medium_Damage);
@@ -162,12 +164,12 @@ public class TakeDamageEffect : InstantCharacterEffect
                 // Play back animation
                 damageAnimation = character.characterAnimatorManager.GetRandomAnimationFromList(character.characterAnimatorManager.forward_Ping_Damage);
             }
-            else if (angleHitFrom >= -144 && angleHitFrom <= -45)
+            else if (angleHitFrom > -145 && angleHitFrom <= -45)
             {
                 // Play left animation
                 damageAnimation = character.characterAnimatorManager.GetRandomAnimationFromList(character.characterAnimatorManager.left_Ping_Damage);
             }
-            else if (angleHitFrom >= 45 && angleHitFrom <= 144)
+            else if (angleHitFrom >= 45 && angleHitFrom < 145)
             {
                 //Play right animation
                 damageAnimation = character.characterAnimatorManager.GetRandomAnimationFromList(character.characterAnimatorManager.right_Ping_Damage);

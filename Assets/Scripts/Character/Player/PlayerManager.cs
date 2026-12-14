@@ -17,6 +17,10 @@ public class PlayerManager : CharacterManager
     [HideInInspector] public PlayerSpellManager playerSpellManager;
     [HideInInspector] public PlayerInteractionManager playerInteractionManager;
 
+    [Header("Respawn")]
+    [SerializeField] float respawnDelay = 2; // EXTRA SECONDS TO WAIT AFTER THE DEATH ANIMATION, SO THE "YOU DIED" POP UP CAN FADE OUT BEFORE WE RESPAWN
+    [SerializeField] Vector3 respawnPosition; // THE LAST SITE OF GRACE WE USED, OR WHERE WE LOADED IN IF WE HAVE NOT USED ONE YET
+
     protected override void Awake()
     {
         base.Awake();
@@ -80,6 +84,9 @@ public class PlayerManager : CharacterManager
         // IF THIS IS THE PLAYER OBJECT OWNED BY THIS CLIENT
         if (IsOwner)
         {
+            // FALLBACK RESPAWN POINT IN CASE NO SAVE DATA IS LOADED (E.G. WHEN PRESSING PLAY DIRECTLY IN A WORLD SCENE)
+            respawnPosition = transform.position;
+
             PlayerCamera.instance.player = this;
             PlayerInputManager.instance.player = this;
             PlayerUIManager.instance.player = this;
@@ -117,7 +124,7 @@ public class PlayerManager : CharacterManager
             characterNetworkManager.maxMana.Value = characterStatsManager.CalculateManaBasedOnIntelligence(characterNetworkManager.intelligence.Value);
             characterNetworkManager.currentMana.Value = characterNetworkManager.maxMana.Value;
             // Set Stamina based on Endurance
-            characterNetworkManager.maxMana.Value = characterStatsManager.CalculateStaminaBasedOnEndurance(characterNetworkManager.endurance.Value);
+            characterNetworkManager.maxStamina.Value = characterStatsManager.CalculateStaminaBasedOnEndurance(characterNetworkManager.endurance.Value);
             characterNetworkManager.currentStamina.Value = characterNetworkManager.maxStamina.Value;
         }
 
@@ -216,7 +223,48 @@ public class PlayerManager : CharacterManager
             PlayerUIManager.instance.playerUIPopUpManager.SendYouDiedPopUp();
         }
 
-        return base.ProcessDeathEvent(manuallySelectDeathAnimation);
+        // RUN THE BASE DEATH EVENT (DEATH ANIMATION, THEN A 4 SECOND WAIT) BEFORE WE CONTINUE
+        yield return base.ProcessDeathEvent(manuallySelectDeathAnimation);
+
+        if (IsOwner)
+        {
+            yield return new WaitForSeconds(respawnDelay);
+
+            // ONLY RESPAWN IF WE WERE NOT REVIVED IN THE MEANTIME (E.G. WITH THE DEBUG REVIVE KEY)
+            if (isDead.Value)
+            {
+                RespawnAtLastSiteOfGrace();
+            }
+        }
+    }
+
+    // CALLED WHEN THE PLAYER USES A SITE OF GRACE, AND WHEN SAVE DATA IS LOADED
+    public void SetRespawnPosition(Vector3 newRespawnPosition)
+    {
+        respawnPosition = newRespawnPosition;
+    }
+
+    // SOULS-LIKE RESPAWN: BACK TO THE LAST SITE OF GRACE WITH FULL HEALTH, MANA AND STAMINA, AND THE ENEMIES RESET
+    private void RespawnAtLastSiteOfGrace()
+    {
+        // UNLOCK, SO THE CAMERA DOES NOT KEEP LOOKING AT THE ENEMY THAT KILLED US
+        if (playerNetworkManager.isLockedOn.Value)
+        {
+            playerCombatManager.SetTarget(null);
+            PlayerCamera.instance.ClearLockOnTargets();
+            playerNetworkManager.isLockedOn.Value = false;
+        }
+
+        // THE CHARACTER CONTROLLER CAN OVERRIDE A POSITION CHANGE WHILE IT IS ENABLED, SO WE TURN IT OFF WHILE WE MOVE THE PLAYER
+        characterController.enabled = false;
+        transform.position = respawnPosition;
+        characterController.enabled = true;
+
+        ReviveCharacter();
+
+        // RESET THE ENEMIES (AND BOSSES) LIKE RESTING AT A SITE OF GRACE DOES. THIS ONLY HAPPENS WHEN THE HOST DIES,
+        // SO A CO-OP CLIENT DYING DOES NOT RESET THE WORLD FOR THE HOST (SEE "ResetAllCharacters")
+        WorldAIManager.instance.ResetAllCharacters();
     }
     
     public override void ReviveCharacter()
@@ -262,6 +310,8 @@ public class PlayerManager : CharacterManager
         playerNetworkManager.characterName.Value = currentCharacterData.characterName;
         Vector3 myPosition = new Vector3(currentCharacterData.xPosition, currentCharacterData.yPosition, currentCharacterData.zPosition);
         transform.position = myPosition;
+        // UNTIL WE USE A SITE OF GRACE, WE RESPAWN WHERE WE LOADED IN
+        SetRespawnPosition(myPosition);
 
         playerNetworkManager.intelligence.Value = currentCharacterData.intelligence;
         playerNetworkManager.constitution.Value = currentCharacterData.constitution;

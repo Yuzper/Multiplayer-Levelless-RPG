@@ -17,7 +17,8 @@ public class UnarmedWeaponItemAction : WeaponItemAction
         if (!playerPerformingAction.characterLocomotionManager.isGrounded) return;
         
         // MAKES SURE ACTION CAN'T BE PERFORMED IF STAMINA IS LOWER THAN WHAT'S REQUIRED FOR THAT ACTION
-        if (!(playerPerformingAction.playerNetworkManager.currentStamina.Value >= playerPerformingAction.playerCombatManager.CalculateStaminaForAttack(playerPerformingAction.playerCombatManager.currentAttackType)))
+        // WE CHECK THE COST OF THE ATTACK WE ARE ABOUT TO PERFORM ("currentAttackType" IS STILL THE PREVIOUS ATTACK AT THIS POINT). UNARMED ATTACKS PLAY AS LIGHT ATTACKS
+        if (!(playerPerformingAction.playerNetworkManager.currentStamina.Value >= playerPerformingAction.playerCombatManager.CalculateStaminaForAttack(AttackType.LightAttack01)))
         {
             PlayerUIManager.instance.playerUIPopUpManager.SendAbilityAndResourceErrorPopUp("Not Enough Stamina!", false, false, true);
             return;

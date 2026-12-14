@@ -12,6 +12,7 @@ public class ProjectileSpell : BaseSpell
     {
         var projectile = Instantiate(spellPrefab, startPos, Quaternion.identity).GetComponent<WorldSpell>();
         projectile.StartSpell(spellManager, this, direction);
-        Destroy(projectile, lifeTime);
+        // DESTROY THE WHOLE PROJECTILE OBJECT, NOT JUST ITS WORLDSPELL SCRIPT, SO PROJECTILES THAT MISS DO NOT STAY IN THE SCENE FOREVER
+        Destroy(projectile.gameObject, lifeTime);
     }
 }

@@ -88,6 +88,19 @@ public class CharacterAnimatorManager : MonoBehaviour
                 finalList.RemoveAt(i);
             }
         }
+
+        // IF THE LIST ONLY HELD THE ANIMATION WE JUST PLAYED, ALLOW IT TO PLAY AGAIN (PICKING FROM AN EMPTY LIST THROWS AN ERROR)
+        if (finalList.Count == 0)
+        {
+            finalList = animationList.FindAll(item => item != null);
+
+            if (finalList.Count == 0)
+            {
+                Debug.LogError("Animation list is empty on " + gameObject.name + ", assign animations to it in the inspector");
+                return string.Empty;
+            }
+        }
+
         int randomValue = Random.Range(0, finalList.Count);
 
         return finalList[randomValue];
