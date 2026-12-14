@@ -34,13 +34,13 @@ public class SpellDrawingManager : MonoBehaviour
         spellDrawMenu.SetActive(true);
         runeDrawer.ClearDrawing();
         UI_LineRenderer.ResetDrawing();
-        TutorialManager.instance.TurnTutorialOn("drawing");
+        TutorialManager.instance.TurnTutorialOn(TutorialType.Drawing);
     }
 
     public void CloseSpellDrawingMenu()
     {
         spellDrawMenu.SetActive(false);
         PlayerUIManager.instance.player.characterSpellManager.inDrawingMode = false;
-        TutorialManager.instance.TurnTutorialOn("spell");
+        TutorialManager.instance.TurnTutorialOn(TutorialType.Spell);
     }
 }

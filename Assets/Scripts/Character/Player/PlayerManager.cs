@@ -50,10 +50,25 @@ public class PlayerManager : CharacterManager
         // HANDLE ALL CHARACTER MOVEMENT
         playerLocomotionManager.HandleAllMovement();
 
+        // SPELLS FLY TOWARDS OUR CROSSHAIR
+        UpdateDirectionLooking();
+
         // REGEN MANA
         playerStatsManager.RegenerateMana();
         // REGEN STAMINA
         playerStatsManager.RegenerateStamina();
+    }
+
+    // TELLS EVERYONE WHERE OUR CROSSHAIR POINTS, SO OUR SPELLS FLY THE SAME WAY ON EVERY MACHINE
+    private void UpdateDirectionLooking()
+    {
+        // THE PLAYER CAMERA KEEPS A REFERENCE TO ITS CAMERA, SO WE NO LONGER SEARCH FOR IT EVERY FRAME
+        Camera playerCamera = PlayerCamera.instance.cameraObject;
+        Vector3 crosshairScreenPosition = PlayerUIManager.instance.playerUIHudManager.crosshair.transform.position;
+        Vector3 crosshairViewportPosition = playerCamera.ScreenToViewportPoint(crosshairScreenPosition);
+
+        Ray ray = playerCamera.ViewportPointToRay(crosshairViewportPosition); // Points to the position of the UI crosshair element
+        playerNetworkManager.directionLooking.Value = ray.direction;
     }
 
     protected override void LateUpdate()

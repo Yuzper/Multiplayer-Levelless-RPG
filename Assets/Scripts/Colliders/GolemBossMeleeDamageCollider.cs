@@ -10,50 +10,22 @@ using UnityEngine;
  */
 public class GolemBossMeleeDamageCollider : DamageCollider
 {
-    [SerializeField] AIBossCharacterManager bossCharacterManager;
-
     protected override void Awake()
     {
         base.Awake();
 
         damageCollider = GetComponent<Collider>();
-        bossCharacterManager = GetComponentInParent<AIBossCharacterManager>();
+
+        // THE BOSS THIS COLLIDER BELONGS TO (USUALLY ALREADY SET IN THE PREFAB)
+        if (characterCausingDamage == null)
+        {
+            characterCausingDamage = GetComponentInParent<AIBossCharacterManager>();
+        }
     }
 
-    protected override void DamageTarget(CharacterManager damageTarget)
+    // BOSS HITS GO THROUGH THE SERVER (SEE "DamageTarget" IN DamageCollider)
+    protected override bool SendsDamageThroughServer()
     {
-        // We don't want to damage the same target more than once in a single attack
-        // So we add them to a list that checks before applying damage
-        if (charactersDamaged.Contains(damageTarget)) return;
-
-        charactersDamaged.Add(damageTarget);
-
-        TakeDamageEffect damageEffect = Instantiate(WorldCharacterEffectsManager.instance.takeDamageEffect);
-        damageEffect.physicalDamage = physicalDamage;
-        damageEffect.magicDamage = magicDamage;
-        damageEffect.fireDamage = fireDamage;
-        damageEffect.lightningDamage = lightningDamage;
-        damageEffect.holyDamage = holyDamage;
-        damageEffect.poiseDamage = poiseDamage;
-        damageEffect.contactPoint = contactPoint;
-        damageEffect.angleHitFrom = Vector3.SignedAngle(bossCharacterManager.transform.forward, damageTarget.transform.forward, Vector3.up);
-
-        // Explanation: https://youtu.be/v8WNgipqbOs?si=gMGpO5drVUuAiXI_&t=998
-        if (bossCharacterManager.IsOwner)
-        {
-            damageTarget.characterNetworkManager.NotifyTheServerOfCharacterDamageServerRpc(
-                damageTarget.NetworkObjectId,
-                bossCharacterManager.NetworkObjectId,
-                damageEffect.physicalDamage,
-                damageEffect.magicDamage,
-                damageEffect.fireDamage,
-                damageEffect.lightningDamage,
-                damageEffect.holyDamage,
-                damageEffect.poiseDamage,
-                damageEffect.angleHitFrom,
-                damageEffect.contactPoint.x,
-                damageEffect.contactPoint.y,
-                damageEffect.contactPoint.z);
-        }
+        return true;
     }
 }

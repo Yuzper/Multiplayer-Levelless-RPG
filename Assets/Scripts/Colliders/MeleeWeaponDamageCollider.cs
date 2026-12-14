@@ -27,27 +27,6 @@ public class MeleeWeaponDamageCollider : DamageCollider
         }
         damageCollider.enabled = false; // MELEE WEAPON COLLIDERS SHOULD BE DISABLED AT START, ONLY ENABLED WHEN ANIMATIONS ALLOW
     }
-    
-    protected override void OnTriggerEnter(Collider other)
-    {
-        CharacterManager damageTarget = other.GetComponentInParent<CharacterManager>();
-
-        if (damageTarget != null)
-        {
-            // PREVENT DAMAGE OWN CHARACTER
-            if (damageTarget == characterCausingDamage) return;
-            
-            contactPoint = other.gameObject.GetComponent<Collider>().ClosestPointOnBounds(transform.position);
-
-            // Check if we can damage this target based on friendly fire (co-op players are on the same team, so they can't hit each other)
-            if (!WorldUtilityManager.instance.CanIDamageThisTarget(characterCausingDamage.characterGroup, damageTarget.characterGroup)) return;
-
-            // Check if target is blocking (if they block, they are added to "charactersDamaged", so DamageTarget below does nothing)
-            CheckForBlock(damageTarget);
-
-            DamageTarget(damageTarget);
-        }
-    }
 
     protected override void GetBlockingDotValues(CharacterManager damageTarget)
     {
@@ -55,92 +34,43 @@ public class MeleeWeaponDamageCollider : DamageCollider
         dotValueFromAttackToDamageTarget = GetBlockingDotValueFromDirection(directionFromAttackToDamageTarget, damageTarget);
     }
 
-    protected override void DamageTarget(CharacterManager damageTarget)
+    // WEAPON HITS GO THROUGH THE SERVER (SEE "DamageTarget" IN DamageCollider)
+    protected override bool SendsDamageThroughServer()
     {
-        // We don't want to damage the same target more than once in a single attack
-        // So we add them to a list that checks before applying damage
-        if (charactersDamaged.Contains(damageTarget)) return;
+        return true;
+    }
 
-        charactersDamaged.Add(damageTarget);
-
-        TakeDamageEffect damageEffect = Instantiate(WorldCharacterEffectsManager.instance.takeDamageEffect);
-        damageEffect.physicalDamage = physicalDamage;
-        damageEffect.magicDamage = magicDamage;
-        damageEffect.fireDamage = fireDamage;
-        damageEffect.lightningDamage = lightningDamage;
-        damageEffect.holyDamage = holyDamage;
-        damageEffect.poiseDamage = poiseDamage;
-        damageEffect.contactPoint = contactPoint;
-        damageEffect.angleHitFrom = Vector3.SignedAngle(characterCausingDamage.transform.forward, damageTarget.transform.forward, Vector3.up);
-
+    // EACH ATTACK HAS ITS OWN MODIFIER, SO FOR EXAMPLE A HEAVY ATTACK HITS HARDER THAN A LIGHT ONE
+    protected override float GetAttackDamageModifier()
+    {
         switch (characterCausingDamage.characterCombatManager.currentAttackType)
         {
             case AttackType.UnarmedMeleeAttack:
-                ApplyAttackDamageModifiers(unarmed_Melee_Attack_Modifier, damageEffect);
-                break;
+                return unarmed_Melee_Attack_Modifier;
             case AttackType.LightAttack01:
-                ApplyAttackDamageModifiers(light_Attack_01_Modifier, damageEffect);
-                break;
+                return light_Attack_01_Modifier;
             case AttackType.LightAttack02:
-                ApplyAttackDamageModifiers(light_Attack_02_Modifier, damageEffect);
-                break;
+                return light_Attack_02_Modifier;
             case AttackType.LightAttack03:
-                ApplyAttackDamageModifiers(light_Attack_03_Modifier, damageEffect);
-                break;
+                return light_Attack_03_Modifier;
 
             case AttackType.HeavyAttack01:
-                ApplyAttackDamageModifiers(heavy_Attack_01_Modifier, damageEffect);
-                break;
+                return heavy_Attack_01_Modifier;
             case AttackType.HeavyAttack02:
-                ApplyAttackDamageModifiers(heavy_Attack_02_Modifier, damageEffect);
-                break;
+                return heavy_Attack_02_Modifier;
             case AttackType.ChargedAttack01:
-                ApplyAttackDamageModifiers(charge_Attack_01_Modifier, damageEffect);
-                break;
+                return charge_Attack_01_Modifier;
             case AttackType.ChargedAttack02:
-                ApplyAttackDamageModifiers(charge_Attack_02_Modifier, damageEffect);
-                break;
+                return charge_Attack_02_Modifier;
             case AttackType.RunningAttack01:
-                ApplyAttackDamageModifiers(running_Attack_01_Modifier, damageEffect);
-                break;
+                return running_Attack_01_Modifier;
             case AttackType.RollingAttack01:
-                ApplyAttackDamageModifiers(rolling_Attack_01_Modifier, damageEffect);
-                break;
+                return rolling_Attack_01_Modifier;
             case AttackType.BackstepAttack01:
-                ApplyAttackDamageModifiers(backstep_Attack_01_Modifier, damageEffect);
-                break;
+                return backstep_Attack_01_Modifier;
 
             default:
-                break;
+                return 1;
         }
-        
-
-        // Explanation: https://youtu.be/v8WNgipqbOs?si=gMGpO5drVUuAiXI_&t=998
-        if (characterCausingDamage.IsOwner)
-        {
-            damageTarget.characterNetworkManager.NotifyTheServerOfCharacterDamageServerRpc(
-                damageTarget.NetworkObjectId,
-                characterCausingDamage.NetworkObjectId,
-                damageEffect.physicalDamage,
-                damageEffect.magicDamage,
-                damageEffect.fireDamage,
-                damageEffect.lightningDamage,
-                damageEffect.holyDamage,
-                damageEffect.poiseDamage,
-                damageEffect.angleHitFrom,
-                damageEffect.contactPoint.x,
-                damageEffect.contactPoint.y,
-                damageEffect.contactPoint.z);
-        }
-    }
-
-    private void ApplyAttackDamageModifiers(float modifier, TakeDamageEffect damage)
-    {
-        damage.physicalDamage *= modifier;
-        damage.magicDamage *= modifier;
-        damage.fireDamage *= modifier;
-        damage.lightningDamage *= modifier;
-        damage.holyDamage *= modifier;
-        damage.poiseDamage *= modifier;
     }
 }

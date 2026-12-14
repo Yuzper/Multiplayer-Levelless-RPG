@@ -24,11 +24,12 @@ public class EffectFollowMouse : MonoBehaviour
 
     void Update()
     {
-        if (!shouldDraw)
+        // NOTHING TO FOLLOW IF WE ARE NOT DRAWING OR THERE IS NO MOUSE
+        if (!shouldDraw || Mouse.current == null)
         {
             return;
         }
-        Vector2 mousePosition = Input.mousePosition;
+        Vector2 mousePosition = Mouse.current.position.ReadValue();
         Vector2 anchoredPosition;
 
         RectTransformUtility.ScreenPointToLocalPointInRectangle(

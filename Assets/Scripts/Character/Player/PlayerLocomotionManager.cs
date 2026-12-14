@@ -231,11 +231,9 @@ public class PlayerLocomotionManager : CharacterLocomotionManager
             return;
         }
 
-        Debug.Log(moveAmount);
         //  IF WE ARE MOVING, SPRINTING IS TRUE
         if (moveAmount >= 0.5)
         {
-            Debug.Log("SPRINTING");
             player.playerNetworkManager.isSprinting.Value = true;
         }
         //  IF WE ARE STATIONARY/MOVING SLOWLY SPRINTING IS FALSE

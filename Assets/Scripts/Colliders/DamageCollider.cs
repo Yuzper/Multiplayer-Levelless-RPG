@@ -61,6 +61,9 @@ public class DamageCollider : MonoBehaviour
 
         if (damageTarget != null)
         {
+            // PREVENT DAMAGE OWN CHARACTER
+            if (damageTarget == characterCausingDamage) return;
+
             contactPoint = other.gameObject.GetComponent<Collider>().ClosestPointOnBounds(transform.position);
 
             // Check if we can damage this target based on friendly fire
@@ -137,6 +140,14 @@ public class DamageCollider : MonoBehaviour
 
         charactersDamaged.Add(damageTarget);
 
+        // WEAPONS AND ENEMY ATTACKS SEND THE HIT THROUGH THE SERVER, WHICH TELLS EVERY MACHINE TO APPLY IT
+        if (SendsDamageThroughServer())
+        {
+            SendDamageThroughServer(damageTarget);
+            return;
+        }
+
+        // SPELLS AND AREA DAMAGE APPLY THE HIT ON EVERY MACHINE THAT SEES IT (ONLY THE TARGET'S OWNER CHANGES ITS HEALTH)
         TakeDamageEffect damageEffect = Instantiate(WorldCharacterEffectsManager.instance.takeDamageEffect);
         damageEffect.physicalDamage = physicalDamage;
         damageEffect.magicDamage = magicDamage;
@@ -150,6 +161,88 @@ public class DamageCollider : MonoBehaviour
 
         damageTarget.characterEffectsManager.ProcessInstantEffect(damageEffect);
 
+    }
+
+    // RETURN TRUE TO SEND HITS THROUGH THE SERVER (WEAPONS AND ENEMY ATTACKS) INSTEAD OF APPLYING THEM LOCALLY (SPELLS)
+    protected virtual bool SendsDamageThroughServer()
+    {
+        return false;
+    }
+
+    // ONLY ONE MACHINE MAY SEND A HIT, OTHERWISE IT IS APPLIED ONCE FOR EVERY MACHINE THAT SAW IT. BY DEFAULT THAT IS THE ATTACKER'S OWNER
+    // Explanation: https://youtu.be/v8WNgipqbOs?si=gMGpO5drVUuAiXI_&t=998
+    protected virtual bool IsThisMachineSendingTheHit(CharacterManager damageTarget)
+    {
+        return characterCausingDamage.IsOwner;
+    }
+
+    // WEAPONS OVERRIDE THIS SO SOME ATTACKS HIT HARDER THAN OTHERS (A HEAVY ATTACK DOES MORE THAN A LIGHT ONE)
+    protected virtual float GetAttackDamageModifier()
+    {
+        return 1;
+    }
+
+    private void SendDamageThroughServer(CharacterManager damageTarget)
+    {
+        if (!IsThisMachineSendingTheHit(damageTarget)) return;
+
+        float attackDamageModifier = GetAttackDamageModifier();
+
+        DamageData damageData = new DamageData
+        {
+            physicalDamage = physicalDamage * attackDamageModifier,
+            magicDamage = magicDamage * attackDamageModifier,
+            fireDamage = fireDamage * attackDamageModifier,
+            lightningDamage = lightningDamage * attackDamageModifier,
+            holyDamage = holyDamage * attackDamageModifier,
+            poiseDamage = poiseDamage * attackDamageModifier,
+            angleHitFrom = Vector3.SignedAngle(characterCausingDamage.transform.forward, damageTarget.transform.forward, Vector3.up),
+            contactPoint = contactPoint
+        };
+
+        damageTarget.characterNetworkManager.NotifyTheServerOfCharacterDamageServerRpc(
+            damageTarget.NetworkObjectId,
+            characterCausingDamage.NetworkObjectId,
+            damageData);
+    }
+
+    // DAMAGES EVERY CHARACTER IN RANGE ONCE, EXCEPT THE ATTACKER ITSELF (USED BY STOMP ATTACKS)
+    protected void DamageAllCharactersInRadius(CharacterManager attacker, float radius, float damage)
+    {
+        Collider[] colliders = Physics.OverlapSphere(transform.position, radius, WorldUtilityManager.instance.GetCharacterLayers());
+
+        // A CHARACTER CAN HAVE SEVERAL COLLIDERS IN RANGE, BUT SHOULD ONLY BE HIT ONCE
+        List<CharacterManager> charactersHitByThisAttack = new List<CharacterManager>();
+
+        foreach (var collider in colliders)
+        {
+            CharacterManager character = collider.GetComponentInParent<CharacterManager>();
+
+            if (character == null)
+                continue;
+
+            if (charactersHitByThisAttack.Contains(character))
+                continue;
+
+            //  WE DONT WANT THE ATTACKER TO HURT ITSELF WHEN IT STOMPS
+            if (character == attacker)
+                continue;
+
+            charactersHitByThisAttack.Add(character);
+
+            //  WE ONLY PROCESS DAMAGE IF THE CHARACTER "ISOWNER" SO THAT THEY ONLY GET DAMAGED IF THE ATTACK CONNECTS ON THEIR CLIENT
+            //  MEANING IF YOU ARE HIT ON THE HOSTS SCREEN BUT NOT ON YOUR OWN, YOU WILL NOT BE HIT
+            if (!character.IsOwner)
+                continue;
+
+            //  CHECK FOR BLOCK
+
+            TakeDamageEffect damageEffect = Instantiate(WorldCharacterEffectsManager.instance.takeDamageEffect);
+            damageEffect.physicalDamage = damage;
+            damageEffect.poiseDamage = damage;
+
+            character.characterEffectsManager.ProcessInstantEffect(damageEffect);
+        }
     }
 
     public virtual void EnableDamageCollider()

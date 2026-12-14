@@ -213,12 +213,6 @@ public class PlayerInputManager : MonoBehaviour
             // Spell casting
             playerControls.PlayerSpellcasting.SpellDraw.performed += OnClickPerformed;
             playerControls.PlayerSpellcasting.SpellDraw.canceled += OnClickCanceled;
-
-            //playerControls.PlayerSpellcasting.SpellMode.performed += i => ToggleSpellMode();
-            //playerControls.PlayerSpellcasting.SpellMode.canceled += i => inSpellMode = false;
-            //playerControls.PlayerSpellcasting.UseSpell.performed += i => player.characterSpellManager.castSpell = true;
-            //playerControls.PlayerSpellcasting.UseSpellHold.started += i => player.characterSpellManager.castSpellHold = true;
-            //playerControls.PlayerSpellcasting.UseSpellHold.canceled += i => player.characterSpellManager.castSpellHold = false;
         }
 
         playerControls.Enable();
@@ -279,7 +273,6 @@ public class PlayerInputManager : MonoBehaviour
             mainHandChargeAttackInput = false;
             mainHandHeavyAttackInput = false;
             mainHandAttackInput = false;
-            HandleSpellAttackInput();
         } 
         else
         {
@@ -302,50 +295,13 @@ public class PlayerInputManager : MonoBehaviour
 
     }
 
-    //public void ToggleSpellMode()
-    //{
-    //    if (player.playerInventoryManager.currentMainHandWeapon.weaponType == WeaponType.Staff || player.playerInventoryManager.currentMainHandWeapon.weaponType == WeaponType.Wand)
-    //    {
-    //        player.characterSpellManager.inSpellMode = !player.characterSpellManager.inSpellMode;
-    //        if (player.characterSpellManager.inSpellMode)
-    //        {
-    //            spellDrawingCanvas.OpenSpellDrawingMenu(); // Opens the spell drawing menu
-    //        }
-    //        else
-    //        {
-    //            spellDrawingCanvas.CloseSpellDrawingMenu(); // Closes the spell drawing menu
-    //        }
-    //    }
-    //}
-
-    private void HandleSpellAttackInput()
-    {
-        //if (player.characterSpellManager.inSpellMode)
-        //{
-        //    //player.animator.SetBool("isHoldingDownSpell", player.characterSpellManager.castSpellHold); // TODO Make network variable? like charge attack
-        //    player.playerNetworkManager.isHoldingDownSpell.Value = player.characterSpellManager.castSpellHold;
-
-        //    if (player.characterSpellManager.castSpell)
-        //    {
-        //        player.characterSpellManager.castSpell = false;
-        //        player.playerSpellManager.equippedSpell.UseSpell(player);
-        //    }
-        //}
-        //else
-        //{
-        //    player.characterSpellManager.castSpell = false;
-        //    //player.animator.SetBool("isHoldingDownSpell", false);
-        //    player.playerNetworkManager.isHoldingDownSpell.Value = false;
-        //}
-    }
-    
     // LOCK ON
     private void HandleLockOnInput()
     {
         // CHECK FOR DEAD TARGET
         if (player.playerNetworkManager.isLockedOn.Value)
         {
-            TutorialManager.instance.TurnTutorialOn("lockOn");
+            TutorialManager.instance.TurnTutorialOn(TutorialType.LockOn);
 
             // IF OUR TARGET WAS DESPAWNED (E.G. ENEMIES WERE RESET), UNLOCK BEFORE WE TRY TO READ ANYTHING FROM IT
             if (player.playerCombatManager.currentTarget == null)
@@ -373,7 +329,7 @@ public class PlayerInputManager : MonoBehaviour
             player.playerCombatManager.SetTarget(null);
             PlayerCamera.instance.ClearLockOnTargets();
             player.playerNetworkManager.isLockedOn.Value = false;
-            TutorialManager.instance.TurnTutorialOn("melee");
+            TutorialManager.instance.TurnTutorialOn(TutorialType.Melee);
             return;
         }
 

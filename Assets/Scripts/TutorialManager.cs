@@ -26,33 +26,42 @@ public class TutorialManager : MonoBehaviour
     }
 
 
-    public void TurnTutorialOn(string tutorialObject)
+    public void TurnTutorialOn(TutorialType tutorialType)
     {
+        GameObject tutorialToShow = GetTutorialObject(tutorialType);
+
+        // WHILE WE ARE LOCKED ON THIS IS CALLED EVERY FRAME, SO IF THE TUTORIAL IS ALREADY SHOWING WE LEAVE EVERYTHING AS IT IS
+        if (tutorialToShow != null && tutorialToShow.activeSelf) return;
+
         TurnTutorialOff(movementTutorial);
         TurnTutorialOff(lockOnTutorial);
         TurnTutorialOff(fightingTutorial);
         TurnTutorialOff(drawingTutorial);
         TurnTutorialOff(spellTutorial);
 
-        if (tutorialObject == "movement")
+        if (tutorialToShow != null)
         {
-            movementTutorial.SetActive(true);
+            tutorialToShow.SetActive(true);
         }
-        else if (tutorialObject == "melee")
+    }
+
+    // THE HINT FOR EACH SITUATION. IN MELEE WE SHOW HOW TO LOCK ON, AND ONCE LOCKED ON WE SHOW HOW TO FIGHT
+    private GameObject GetTutorialObject(TutorialType tutorialType)
+    {
+        switch (tutorialType)
         {
-            lockOnTutorial.SetActive(true);
-        }
-        else if (tutorialObject == "lockOn")
-        {
-            fightingTutorial.SetActive(true);
-        }
-        else if (tutorialObject == "drawing")
-        {
-            drawingTutorial.SetActive(true);
-        }
-        else if (tutorialObject == "spell")
-        {
-            spellTutorial.SetActive(true);
+            case TutorialType.Movement:
+                return movementTutorial;
+            case TutorialType.Melee:
+                return lockOnTutorial;
+            case TutorialType.LockOn:
+                return fightingTutorial;
+            case TutorialType.Drawing:
+                return drawingTutorial;
+            case TutorialType.Spell:
+                return spellTutorial;
+            default:
+                return null;
         }
     }
 

@@ -100,3 +100,13 @@ public enum DamageIntensity
     Heavy,
     Colossal
 }
+
+// WHICH SITUATION THE PLAYER IS IN, SO THE TUTORIAL MANAGER CAN SHOW THE MATCHING HINT
+public enum TutorialType
+{
+    Movement,
+    Melee,
+    LockOn,
+    Drawing,
+    Spell
+}

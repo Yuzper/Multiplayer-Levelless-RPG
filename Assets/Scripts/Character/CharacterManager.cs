@@ -65,12 +65,8 @@ public class CharacterManager : NetworkBehaviour
         {
             characterNetworkManager.networkPosition.Value = transform.position;
             characterNetworkManager.networkRotation.Value = transform.rotation;
-            Vector3 crosshairScreenPosition = PlayerUIManager.instance.playerUIHudManager.crosshair.transform.position;
-            Camera mainCamera = PlayerCamera.instance.GetComponentInChildren<Camera>();
-            Vector3 crosshairViewportPosition = mainCamera.ScreenToViewportPoint(crosshairScreenPosition);
-
-            Ray ray = mainCamera.ViewportPointToRay(crosshairViewportPosition); // Points to the position of the UI crosshair element
-            characterNetworkManager.directionLooking.Value = ray.direction;
+            // WHERE A PLAYER'S CROSSHAIR POINTS IS SET IN PlayerManager. IT USED TO BE SET HERE FOR EVERY CHARACTER WE OWN,
+            // WHICH ALSO SENT THE HOST'S CROSSHAIR DIRECTION OVER THE NETWORK FOR EVERY ENEMY, EVERY FRAME
         }
         // IF THIS CHARACTER IS BEING CONTROLLED FROM ELSE WHERE, THEN ASSIGN ITS POSITION HERE LOCALLY BY THE POSITION OF ITS NETWORK TRANSFORM
         else

@@ -162,37 +162,6 @@ public class CharacterSpellManager : NetworkBehaviour
         }
 
         equippedSpell = null;
-        //if (equippedSpells.Count > 0)
-        //{
-        //    equippedSpells.RemoveAt(0);
-        //    PlayerUIManager.instance.playerUIHudManager.equippedSpellsUIBar.UpdateEquippedSpellsImage(nullSpellImage, 0);
-        //    var target = PlayerCamera.instance.player.playerCombatManager?.currentTarget?.characterCombatManager?.lockOnTransform;
-        //    if (target)
-        //    {
-        //        PlayerUIManager.instance.playerUIHudManager.ToggleCrosshairOff(); // Turn off Crosshair
-        //        Vector3 directionToWorldPointX = (target.position - rightHand.position).normalized;
-        //        equippedSpell.SpawnSpell(this, rightHand, directionToWorldPointX);
-        //    }
-        //    else
-        //    {
-        //        PlayerUIManager.instance.playerUIHudManager.ToggleCrosshairOn(); // Turn on Crosshair
-
-        //        Vector3 crosshairScreenPosition = PlayerUIManager.instance.playerUIHudManager.crosshair.transform.position;
-        //        Camera mainCamera = PlayerCamera.instance.GetComponentInChildren<Camera>();
-        //        Vector3 crosshairViewportPosition = mainCamera.ScreenToViewportPoint(crosshairScreenPosition);
-
-        //        Ray ray = mainCamera.ViewportPointToRay(crosshairViewportPosition); // Points to the position of the UI crosshair element
-        //        Vector3 cameraDirection = ray.direction;
-
-        //        equippedSpell.SpawnSpell(this, rightHand, cameraDirection);
-        //        //Vector3 cameraForward = PlayerCamera.instance.transform.forward;
-        //        //equippedSpell.SpawnSpell(this, rightHand, cameraForward);
-        //    }
-        //}
-        //else
-        //{
-        //    PlayerUIManager.instance.playerUIPopUpManager.SendMissingSpellErrorPopUp();
-        //}
     }
 
 

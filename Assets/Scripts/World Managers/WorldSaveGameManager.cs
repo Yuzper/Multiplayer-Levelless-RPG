@@ -26,16 +26,11 @@ public class WorldSaveGameManager : MonoBehaviour
     private string saveFileName;
 
     [Header("Character Slots")]
-    public CharacterSaveData characterSlot01;
-    public CharacterSaveData characterSlot02;
-    public CharacterSaveData characterSlot03;
-    public CharacterSaveData characterSlot04;
-    public CharacterSaveData characterSlot05;
-    public CharacterSaveData characterSlot06;
-    public CharacterSaveData characterSlot07;
-    public CharacterSaveData characterSlot08;
-    public CharacterSaveData characterSlot09;
-    public CharacterSaveData characterSlot10;
+    // ONE ENTRY PER SAVE SLOT, IN THE SAME ORDER AS THE "CharacterSlot" ENUM (ENTRY 0 IS SLOT 01). FILLED FROM THE SAVE FILES WHEN THE GAME STARTS
+    public CharacterSaveData[] characterSlots = new CharacterSaveData[numberOfCharacterSlots];
+
+    // "NO_SLOT" IS THE LAST VALUE OF THE ENUM, SO IT IS ALSO THE NUMBER OF REAL SLOTS
+    private const int numberOfCharacterSlots = (int)CharacterSlot.NO_SLOT;
     
 
     private void Awake()
@@ -73,44 +68,26 @@ public class WorldSaveGameManager : MonoBehaviour
 
     public string DecideCharacterFileNameBasedOnCharacterSlotBeingUsed(CharacterSlot characterSlot)
     {
-        string fileName = "";
+        // "NO_SLOT" IS NOT A REAL SLOT, SO IT HAS NO FILE
+        if (!IsRealCharacterSlot(characterSlot))
+            return "";
 
-        switch (characterSlot)
-        {
-            case CharacterSlot.CharacterSlot_01:
-                fileName = "characterSlot_01";
-                break;
-            case CharacterSlot.CharacterSlot_02:
-                fileName = "characterSlot_02";
-                break;
-            case CharacterSlot.CharacterSlot_03:
-                fileName = "characterSlot_03";
-                break;
-            case CharacterSlot.CharacterSlot_04:
-                fileName = "characterSlot_04";
-                break;
-            case CharacterSlot.CharacterSlot_05:
-                fileName = "characterSlot_05";
-                break;
-            case CharacterSlot.CharacterSlot_06:
-                fileName = "characterSlot_06";
-                break;
-            case CharacterSlot.CharacterSlot_07:
-                fileName = "characterSlot_07";
-                break;
-            case CharacterSlot.CharacterSlot_08:
-                fileName = "characterSlot_08";
-                break;
-            case CharacterSlot.CharacterSlot_09:
-                fileName = "characterSlot_09";
-                break;
-            case CharacterSlot.CharacterSlot_10:
-                fileName = "characterSlot_10";
-                break;
-            default:
-                break;
-        }
-        return fileName;
+        // SLOT 01 IS SAVED AS "characterSlot_01", SLOT 10 AS "characterSlot_10"
+        return "characterSlot_" + ((int)characterSlot + 1).ToString("00");
+    }
+
+    // THE SAVE DATA OF A SLOT, AS LOADED WHEN THE GAME STARTED (NULL FOR "NO_SLOT")
+    public CharacterSaveData GetCharacterSlotData(CharacterSlot characterSlot)
+    {
+        if (!IsRealCharacterSlot(characterSlot))
+            return null;
+
+        return characterSlots[(int)characterSlot];
+    }
+
+    private bool IsRealCharacterSlot(CharacterSlot characterSlot)
+    {
+        return characterSlot >= CharacterSlot.CharacterSlot_01 && characterSlot < CharacterSlot.NO_SLOT;
     }
 
     public void AttemptToCreateNewGame()
@@ -119,123 +96,18 @@ public class WorldSaveGameManager : MonoBehaviour
         saveFileDataWriter.saveDataDirectoryPath = Application.persistentDataPath;
 
         //  CHECK TO SEE IF WE CAN CREATE A NEW SAVE FILE (CHECK FOR OTHER EXISTING FILES FIRST)
-        saveFileDataWriter.saveFileName = DecideCharacterFileNameBasedOnCharacterSlotBeingUsed(CharacterSlot.CharacterSlot_01);
-
-        if (!saveFileDataWriter.CheckToSeeIfFileExists())
+        for (CharacterSlot characterSlot = CharacterSlot.CharacterSlot_01; characterSlot < CharacterSlot.NO_SLOT; characterSlot++)
         {
-            // IF THIS PROFILE SLOT IS NOT TAKEN, MAKE A NEW ONE USING THIS SLOT.
-            currentCharacterSlotBeingUsed = CharacterSlot.CharacterSlot_01;
-            currentCharacterData = new CharacterSaveData();
-            NewGame();
-            return;
-        }
+            saveFileDataWriter.saveFileName = DecideCharacterFileNameBasedOnCharacterSlotBeingUsed(characterSlot);
 
-        //  CHECK TO SEE IF WE CAN CREATE A NEW SAVE FILE (CHECK FOR OTHER EXISTING FILES FIRST)
-        saveFileDataWriter.saveFileName = DecideCharacterFileNameBasedOnCharacterSlotBeingUsed(CharacterSlot.CharacterSlot_02);
-
-        if (!saveFileDataWriter.CheckToSeeIfFileExists())
-        {
-            // IF THIS PROFILE SLOT IS NOT TAKEN, MAKE A NEW ONE USING THIS SLOT.
-            currentCharacterSlotBeingUsed = CharacterSlot.CharacterSlot_02;
-            currentCharacterData = new CharacterSaveData();
-            NewGame();
-            return;
-        }
-
-        //  CHECK TO SEE IF WE CAN CREATE A NEW SAVE FILE (CHECK FOR OTHER EXISTING FILES FIRST)
-        saveFileDataWriter.saveFileName = DecideCharacterFileNameBasedOnCharacterSlotBeingUsed(CharacterSlot.CharacterSlot_03);
-
-        if (!saveFileDataWriter.CheckToSeeIfFileExists())
-        {
-            // IF THIS PROFILE SLOT IS NOT TAKEN, MAKE A NEW ONE USING THIS SLOT.
-            currentCharacterSlotBeingUsed = CharacterSlot.CharacterSlot_03;
-            currentCharacterData = new CharacterSaveData();
-            NewGame();
-            return;
-        }
-
-        //  CHECK TO SEE IF WE CAN CREATE A NEW SAVE FILE (CHECK FOR OTHER EXISTING FILES FIRST)
-        saveFileDataWriter.saveFileName = DecideCharacterFileNameBasedOnCharacterSlotBeingUsed(CharacterSlot.CharacterSlot_04);
-
-        if (!saveFileDataWriter.CheckToSeeIfFileExists())
-        {
-            // IF THIS PROFILE SLOT IS NOT TAKEN, MAKE A NEW ONE USING THIS SLOT.
-            currentCharacterSlotBeingUsed = CharacterSlot.CharacterSlot_04;
-            currentCharacterData = new CharacterSaveData();
-            NewGame();
-            return;
-        }
-
-        //  CHECK TO SEE IF WE CAN CREATE A NEW SAVE FILE (CHECK FOR OTHER EXISTING FILES FIRST)
-        saveFileDataWriter.saveFileName = DecideCharacterFileNameBasedOnCharacterSlotBeingUsed(CharacterSlot.CharacterSlot_05);
-
-        if (!saveFileDataWriter.CheckToSeeIfFileExists())
-        {
-            // IF THIS PROFILE SLOT IS NOT TAKEN, MAKE A NEW ONE USING THIS SLOT.
-            currentCharacterSlotBeingUsed = CharacterSlot.CharacterSlot_05;
-            currentCharacterData = new CharacterSaveData();
-            NewGame();
-            return;
-        }
-
-        //  CHECK TO SEE IF WE CAN CREATE A NEW SAVE FILE (CHECK FOR OTHER EXISTING FILES FIRST)
-        saveFileDataWriter.saveFileName = DecideCharacterFileNameBasedOnCharacterSlotBeingUsed(CharacterSlot.CharacterSlot_06);
-
-        if (!saveFileDataWriter.CheckToSeeIfFileExists())
-        {
-            // IF THIS PROFILE SLOT IS NOT TAKEN, MAKE A NEW ONE USING THIS SLOT.
-            currentCharacterSlotBeingUsed = CharacterSlot.CharacterSlot_06;
-            currentCharacterData = new CharacterSaveData();
-            NewGame();
-            return;
-        }
-
-        //  CHECK TO SEE IF WE CAN CREATE A NEW SAVE FILE (CHECK FOR OTHER EXISTING FILES FIRST)
-        saveFileDataWriter.saveFileName = DecideCharacterFileNameBasedOnCharacterSlotBeingUsed(CharacterSlot.CharacterSlot_07);
-
-        if (!saveFileDataWriter.CheckToSeeIfFileExists())
-        {
-            // IF THIS PROFILE SLOT IS NOT TAKEN, MAKE A NEW ONE USING THIS SLOT.
-            currentCharacterSlotBeingUsed = CharacterSlot.CharacterSlot_07;
-            currentCharacterData = new CharacterSaveData();
-            NewGame();
-            return;
-        }
-
-        //  CHECK TO SEE IF WE CAN CREATE A NEW SAVE FILE (CHECK FOR OTHER EXISTING FILES FIRST)
-        saveFileDataWriter.saveFileName = DecideCharacterFileNameBasedOnCharacterSlotBeingUsed(CharacterSlot.CharacterSlot_08);
-
-        if (!saveFileDataWriter.CheckToSeeIfFileExists())
-        {
-            // IF THIS PROFILE SLOT IS NOT TAKEN, MAKE A NEW ONE USING THIS SLOT.
-            currentCharacterSlotBeingUsed = CharacterSlot.CharacterSlot_08;
-            currentCharacterData = new CharacterSaveData();
-            NewGame();
-            return;
-        }
-
-        //  CHECK TO SEE IF WE CAN CREATE A NEW SAVE FILE (CHECK FOR OTHER EXISTING FILES FIRST)
-        saveFileDataWriter.saveFileName = DecideCharacterFileNameBasedOnCharacterSlotBeingUsed(CharacterSlot.CharacterSlot_09);
-
-        if (!saveFileDataWriter.CheckToSeeIfFileExists())
-        {
-            // IF THIS PROFILE SLOT IS NOT TAKEN, MAKE A NEW ONE USING THIS SLOT.
-            currentCharacterSlotBeingUsed = CharacterSlot.CharacterSlot_09;
-            currentCharacterData = new CharacterSaveData();
-            NewGame();
-            return;
-        }
-
-        //  CHECK TO SEE IF WE CAN CREATE A NEW SAVE FILE (CHECK FOR OTHER EXISTING FILES FIRST)
-        saveFileDataWriter.saveFileName = DecideCharacterFileNameBasedOnCharacterSlotBeingUsed(CharacterSlot.CharacterSlot_10);
-
-        if (!saveFileDataWriter.CheckToSeeIfFileExists())
-        {
-            // IF THIS PROFILE SLOT IS NOT TAKEN, MAKE A NEW ONE USING THIS SLOT.
-            currentCharacterSlotBeingUsed = CharacterSlot.CharacterSlot_10;
-            currentCharacterData = new CharacterSaveData();
-            NewGame();
-            return;
+            if (!saveFileDataWriter.CheckToSeeIfFileExists())
+            {
+                // IF THIS PROFILE SLOT IS NOT TAKEN, MAKE A NEW ONE USING THIS SLOT.
+                currentCharacterSlotBeingUsed = characterSlot;
+                currentCharacterData = new CharacterSaveData();
+                NewGame();
+                return;
+            }
         }
 
         // IF THERE ARE NOT FREE SLOTS, NOTIFY THE PLAYER
@@ -307,35 +179,13 @@ public class WorldSaveGameManager : MonoBehaviour
         saveFileDataWriter = new SaveFileDataWriter();
         saveFileDataWriter.saveDataDirectoryPath = Application.persistentDataPath;
 
-        saveFileDataWriter.saveFileName = DecideCharacterFileNameBasedOnCharacterSlotBeingUsed(CharacterSlot.CharacterSlot_01);
-        characterSlot01 = saveFileDataWriter.LoadSaveFile();
+        characterSlots = new CharacterSaveData[numberOfCharacterSlots];
 
-        saveFileDataWriter.saveFileName = DecideCharacterFileNameBasedOnCharacterSlotBeingUsed(CharacterSlot.CharacterSlot_02);
-        characterSlot02 = saveFileDataWriter.LoadSaveFile();
-
-        saveFileDataWriter.saveFileName = DecideCharacterFileNameBasedOnCharacterSlotBeingUsed(CharacterSlot.CharacterSlot_03);
-        characterSlot03 = saveFileDataWriter.LoadSaveFile();
-
-        saveFileDataWriter.saveFileName = DecideCharacterFileNameBasedOnCharacterSlotBeingUsed(CharacterSlot.CharacterSlot_04);
-        characterSlot04 = saveFileDataWriter.LoadSaveFile();
-
-        saveFileDataWriter.saveFileName = DecideCharacterFileNameBasedOnCharacterSlotBeingUsed(CharacterSlot.CharacterSlot_05);
-        characterSlot05 = saveFileDataWriter.LoadSaveFile();
-
-        saveFileDataWriter.saveFileName = DecideCharacterFileNameBasedOnCharacterSlotBeingUsed(CharacterSlot.CharacterSlot_06);
-        characterSlot06 = saveFileDataWriter.LoadSaveFile();
-
-        saveFileDataWriter.saveFileName = DecideCharacterFileNameBasedOnCharacterSlotBeingUsed(CharacterSlot.CharacterSlot_07);
-        characterSlot07 = saveFileDataWriter.LoadSaveFile();
-
-        saveFileDataWriter.saveFileName = DecideCharacterFileNameBasedOnCharacterSlotBeingUsed(CharacterSlot.CharacterSlot_08);
-        characterSlot08 = saveFileDataWriter.LoadSaveFile();
-
-        saveFileDataWriter.saveFileName = DecideCharacterFileNameBasedOnCharacterSlotBeingUsed(CharacterSlot.CharacterSlot_09);
-        characterSlot09 = saveFileDataWriter.LoadSaveFile();
-
-        saveFileDataWriter.saveFileName = DecideCharacterFileNameBasedOnCharacterSlotBeingUsed(CharacterSlot.CharacterSlot_10);
-        characterSlot10 = saveFileDataWriter.LoadSaveFile();
+        for (CharacterSlot characterSlot = CharacterSlot.CharacterSlot_01; characterSlot < CharacterSlot.NO_SLOT; characterSlot++)
+        {
+            saveFileDataWriter.saveFileName = DecideCharacterFileNameBasedOnCharacterSlotBeingUsed(characterSlot);
+            characterSlots[(int)characterSlot] = saveFileDataWriter.LoadSaveFile();
+        }
     }
 
     public void LoadWorldScene(int buildIndex)

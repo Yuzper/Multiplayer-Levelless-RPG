@@ -185,20 +185,11 @@ public class CharacterNetworkManager : NetworkBehaviour
     public void NotifyTheServerOfCharacterDamageServerRpc(
         ulong damagedCharacterID,
         ulong characterCausingDamageID,
-        float physicalDamage,
-        float magicDamage,
-        float fireDamage,
-        float lightningDamage,
-        float holyDamage,
-        float poiseDamage,
-        float angleHitFrom,
-        float contactPointX,
-        float contactPointY,
-        float contactPointZ)
+        DamageData damageData)
     {
         if (IsServer)
         {
-            NotifyTheServerOfCharacterDamageClientRpc(damagedCharacterID, characterCausingDamageID, physicalDamage, magicDamage, fireDamage, lightningDamage, holyDamage, poiseDamage, angleHitFrom, contactPointX, contactPointY, contactPointZ);
+            NotifyTheServerOfCharacterDamageClientRpc(damagedCharacterID, characterCausingDamageID, damageData);
         }
     }
 
@@ -206,46 +197,28 @@ public class CharacterNetworkManager : NetworkBehaviour
     public void NotifyTheServerOfCharacterDamageClientRpc(
         ulong damagedCharacterID,
         ulong characterCausingDamageID,
-        float physicalDamage,
-        float magicDamage,
-        float fireDamage,
-        float lightningDamage,
-        float holyDamage,
-        float poiseDamage,
-        float angleHitFrom,
-        float contactPointX,
-        float contactPointY,
-        float contactPointZ)
+        DamageData damageData)
     {
-        ProcessCharacterDamageFromServer(damagedCharacterID, characterCausingDamageID, physicalDamage, magicDamage, fireDamage, lightningDamage, holyDamage, poiseDamage, angleHitFrom, contactPointX, contactPointY, contactPointZ);
+        ProcessCharacterDamageFromServer(damagedCharacterID, characterCausingDamageID, damageData);
     }
 
     public void ProcessCharacterDamageFromServer(
         ulong damagedCharacterID,
         ulong characterCausingDamageID,
-        float physicalDamage,
-        float magicDamage,
-        float fireDamage,
-        float lightningDamage,
-        float holyDamage,
-        float poiseDamage,
-        float angleHitFrom,
-        float contactPointX,
-        float contactPointY,
-        float contactPointZ)
+        DamageData damageData)
     {
         CharacterManager damagedCharacter = NetworkManager.Singleton.SpawnManager.SpawnedObjects[damagedCharacterID].gameObject.GetComponent<CharacterManager>();
         CharacterManager characterCausingDamage = NetworkManager.Singleton.SpawnManager.SpawnedObjects[characterCausingDamageID].gameObject.GetComponent<CharacterManager>();
         TakeDamageEffect damageEffect = Instantiate(WorldCharacterEffectsManager.instance.takeDamageEffect);
 
-        damageEffect.physicalDamage = physicalDamage;
-        damageEffect.magicDamage = magicDamage;
-        damageEffect.fireDamage = fireDamage;
-        damageEffect.lightningDamage = lightningDamage;
-        damageEffect.holyDamage = holyDamage;
-        damageEffect.poiseDamage = poiseDamage;
-        damageEffect.angleHitFrom = angleHitFrom;
-        damageEffect.contactPoint = new Vector3(contactPointX, contactPointY, contactPointZ);
+        damageEffect.physicalDamage = damageData.physicalDamage;
+        damageEffect.magicDamage = damageData.magicDamage;
+        damageEffect.fireDamage = damageData.fireDamage;
+        damageEffect.lightningDamage = damageData.lightningDamage;
+        damageEffect.holyDamage = damageData.holyDamage;
+        damageEffect.poiseDamage = damageData.poiseDamage;
+        damageEffect.angleHitFrom = damageData.angleHitFrom;
+        damageEffect.contactPoint = damageData.contactPoint;
         damageEffect.characterCausingDamage = characterCausingDamage;
 
         damagedCharacter.characterEffectsManager.ProcessInstantEffect(damageEffect);

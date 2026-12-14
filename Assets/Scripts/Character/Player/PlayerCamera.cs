@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class PlayerCamera : MonoBehaviour
 {
@@ -89,7 +90,9 @@ public class PlayerCamera : MonoBehaviour
 
     private void HandlePlayerZoom()
     {
-        float scrollWheel = -Input.GetAxis("Mouse ScrollWheel"); // A minus in front since the standard input is reverse of what is expected from a zoom.
+        // THE INPUT SYSTEM GIVES 120 PER NOTCH OF THE MOUSE WHEEL (ON WINDOWS), THE OLD "Mouse ScrollWheel" AXIS GAVE 0.1, SO WE SCALE IT TO KEEP THE SAME ZOOM SPEED
+        float scrollWheelNotches = Mouse.current != null ? Mouse.current.scroll.ReadValue().y / 120f : 0;
+        float scrollWheel = -scrollWheelNotches * 0.1f; // A minus in front since the standard input is reverse of what is expected from a zoom.
 
         // Adjust the target zoom based on scroll input
         targetZoom += scrollWheel * zoomSpeed;

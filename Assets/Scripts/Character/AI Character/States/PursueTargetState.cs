@@ -59,15 +59,8 @@ public class PursueTargetState : AIState
         // of target is not reachable and they are too far away -> return home
 
         // PURSUE TARGET LOGIC
-        //TODO Performance
-        // this calculating of path is costly
-        // if we have a lot of enemies doing this at the same time we might notice fps drop
-        // IDEA for how to solve (call this in an IEnumerator every 0,1 sec instead of doing it in FixedUpdate
-        
-        // This is also used in CombatStanceState
-        NavMeshPath path = new NavMeshPath();
-        aiCharacter.navmeshAgent.CalculatePath(aiCharacter.aICharacterCombatManager.currentTarget.transform.position, path);
-        aiCharacter.navmeshAgent.SetPath(path);
+        // CALCULATING A PATH IS COSTLY, SO IT IS ONLY RECALCULATED A FEW TIMES A SECOND (SEE AICharacterLocomotionManager)
+        aiCharacter.aiCharacterLocomotionManager.UpdatePathToTarget(aiCharacter);
 
         return this;
     }

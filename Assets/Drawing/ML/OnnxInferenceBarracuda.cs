@@ -31,9 +31,8 @@ public class OnnxInferenceBarracuda : MonoBehaviour
         float[] predictedList = outputTensor.ToReadOnlyArray();
         Debug.Log("Prediction Output: " + string.Join(", ", predictedList));
 
-        // Dispose the tensors when done
+        // Dispose the input tensor when done. THE OUTPUT TENSOR FROM "PeekOutput" BELONGS TO THE WORKER, WHICH DISPOSES IT ITSELF, SO WE MUST NOT
         inputTensor.Dispose();
-        outputTensor.Dispose();
         return predictedList;
     }
 

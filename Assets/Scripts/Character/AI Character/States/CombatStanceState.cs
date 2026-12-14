@@ -63,9 +63,7 @@ public class CombatStanceState : AIState
         if (aiCharacter.aICharacterCombatManager.distanceFromTarget > maximumEngagementDistance)
             return SwitchState(aiCharacter, aiCharacter.pursueTarget);
 
-        UnityEngine.AI.NavMeshPath path = new UnityEngine.AI.NavMeshPath();
-        aiCharacter.navmeshAgent.CalculatePath(aiCharacter.aICharacterCombatManager.currentTarget.transform.position, path);
-        aiCharacter.navmeshAgent.SetPath(path);
+        aiCharacter.aiCharacterLocomotionManager.UpdatePathToTarget(aiCharacter);
 
         return this;
     }

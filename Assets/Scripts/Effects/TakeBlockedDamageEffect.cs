@@ -76,7 +76,6 @@ public class TakeBlockedDamageEffect : InstantCharacterEffect
 
         }
 
-        Debug.Log("1 " + physicalDamage);
         physicalDamage -= (physicalDamage * (character.characterStatsManager.blockingPhysicalAbsorption / 100));
         magicDamage -= (magicDamage * (character.characterStatsManager.blockingMagicAbsorption / 100));
         fireDamage -= (fireDamage * (character.characterStatsManager.blockingFireAbsorption / 100));
@@ -88,7 +87,6 @@ public class TakeBlockedDamageEffect : InstantCharacterEffect
         {
             finalDamageDealt = 1; // Always deal at least 1 damage, might change later
         }
-        Debug.Log("2 " + physicalDamage);
         character.characterNetworkManager.currentHealth.Value -= finalDamageDealt;
     }
 
