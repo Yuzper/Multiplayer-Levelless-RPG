@@ -33,7 +33,11 @@ public class UI_Character_Save_Slot : MonoBehaviour
         // IF THE FILE EXISTS, GET INFORMATION FROM IT
         if (saveFileWriter.CheckToSeeIfFileExists())
         {
-            characterName.text = WorldSaveGameManager.instance.GetCharacterSlotData(characterSlot).characterName;
+            // WE READ THE FILE EVERY TIME THE LIST OPENS, SO A SAVE MADE WHILE PLAYING IS SHOWN WITHOUT RESTARTING THE GAME
+            CharacterSaveData characterData = saveFileWriter.LoadSaveFile();
+
+            // A DAMAGED FILE STAYS IN THE LIST, SO IT CAN STILL BE DELETED
+            characterName.text = characterData != null ? characterData.characterName : "Damaged Save";
         }
         // IF IT DOES NOT, DISABLE THIS GAMEOBJECT
         else

@@ -25,14 +25,6 @@ public class WorldSaveGameManager : MonoBehaviour
     public CharacterSaveData currentCharacterData;
     private string saveFileName;
 
-    [Header("Character Slots")]
-    // ONE ENTRY PER SAVE SLOT, IN THE SAME ORDER AS THE "CharacterSlot" ENUM (ENTRY 0 IS SLOT 01). FILLED FROM THE SAVE FILES WHEN THE GAME STARTS
-    public CharacterSaveData[] characterSlots = new CharacterSaveData[numberOfCharacterSlots];
-
-    // "NO_SLOT" IS THE LAST VALUE OF THE ENUM, SO IT IS ALSO THE NUMBER OF REAL SLOTS
-    private const int numberOfCharacterSlots = (int)CharacterSlot.NO_SLOT;
-    
-
     private void Awake()
     {
         // THERE CAN ONLY BE ONE INSTANCE OF THIS SCRIPT AT ONE TIME, IF ANOTHER EXISTS, DESTROY IT
@@ -49,7 +41,6 @@ public class WorldSaveGameManager : MonoBehaviour
     private void Start()
     {
         DontDestroyOnLoad(gameObject);
-        LoadAllCharacterProfiles();
     }
 
     private void Update()
@@ -74,15 +65,6 @@ public class WorldSaveGameManager : MonoBehaviour
 
         // SLOT 01 IS SAVED AS "characterSlot_01", SLOT 10 AS "characterSlot_10"
         return "characterSlot_" + ((int)characterSlot + 1).ToString("00");
-    }
-
-    // THE SAVE DATA OF A SLOT, AS LOADED WHEN THE GAME STARTED (NULL FOR "NO_SLOT")
-    public CharacterSaveData GetCharacterSlotData(CharacterSlot characterSlot)
-    {
-        if (!IsRealCharacterSlot(characterSlot))
-            return null;
-
-        return characterSlots[(int)characterSlot];
     }
 
     private bool IsRealCharacterSlot(CharacterSlot characterSlot)
@@ -171,21 +153,6 @@ public class WorldSaveGameManager : MonoBehaviour
         saveFileDataWriter.saveFileName = DecideCharacterFileNameBasedOnCharacterSlotBeingUsed(characterSlot);
 
         saveFileDataWriter.DeleteSaveFile();
-    }
-
-    // LOAD ALL CHARACTER PROFILES ON DEVICE WHEN STARTING GAME
-    private void LoadAllCharacterProfiles()
-    {
-        saveFileDataWriter = new SaveFileDataWriter();
-        saveFileDataWriter.saveDataDirectoryPath = Application.persistentDataPath;
-
-        characterSlots = new CharacterSaveData[numberOfCharacterSlots];
-
-        for (CharacterSlot characterSlot = CharacterSlot.CharacterSlot_01; characterSlot < CharacterSlot.NO_SLOT; characterSlot++)
-        {
-            saveFileDataWriter.saveFileName = DecideCharacterFileNameBasedOnCharacterSlotBeingUsed(characterSlot);
-            characterSlots[(int)characterSlot] = saveFileDataWriter.LoadSaveFile();
-        }
     }
 
     public void LoadWorldScene(int buildIndex)
