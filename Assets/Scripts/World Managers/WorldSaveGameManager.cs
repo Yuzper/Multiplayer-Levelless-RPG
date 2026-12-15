@@ -157,20 +157,38 @@ public class WorldSaveGameManager : MonoBehaviour
 
     public void LoadWorldScene(int buildIndex)
     {
+        // WE ARE ALREADY LOADING (E.G. THE BUTTON WAS PRESSED TWICE)
+        if (WorldLoadingScreenManager.instance.IsShowing) return;
+
+        StartCoroutine(ShowLoadingScreenThenLoadWorld(buildIndex));
+    }
+
+    private IEnumerator ShowLoadingScreenThenLoadWorld(int buildIndex)
+    {
+        yield return WorldLoadingScreenManager.instance.ShowBeforeLoading();
+
         string worldScene = SceneUtility.GetScenePathByBuildIndex(buildIndex);
 
         // "OnLoad" IS CALLED INSIDE "LoadScene", AND GIVES US THE LOAD THAT THE LOADING SCREEN HAS TO FOLLOW
         NetworkSceneManager networkSceneManager = NetworkManager.Singleton.SceneManager;
-        networkSceneManager.OnLoad += ShowLoadingScreen;
-        networkSceneManager.LoadScene(worldScene, LoadSceneMode.Single);
-        networkSceneManager.OnLoad -= ShowLoadingScreen;
+        networkSceneManager.OnLoad += FollowLoadWithLoadingScreen;
+        SceneEventProgressStatus status = networkSceneManager.LoadScene(worldScene, LoadSceneMode.Single);
+        networkSceneManager.OnLoad -= FollowLoadWithLoadingScreen;
+
+        if (status != SceneEventProgressStatus.Started)
+        {
+            // NOTHING IS LOADING, SO DO NOT LEAVE THE PLAYER STUCK ON THE LOADING SCREEN
+            Debug.LogError("Could not load the world: " + status);
+            WorldLoadingScreenManager.instance.Hide();
+            yield break;
+        }
 
         player.LoadGameDataFromCurrentCharacterData(ref currentCharacterData);
     }
 
-    private void ShowLoadingScreen(ulong clientID, string sceneName, LoadSceneMode loadSceneMode, AsyncOperation operation)
+    private void FollowLoadWithLoadingScreen(ulong clientID, string sceneName, LoadSceneMode loadSceneMode, AsyncOperation operation)
     {
-        WorldLoadingScreenManager.instance.ShowWhileLoading(operation);
+        WorldLoadingScreenManager.instance.HideWhenLoaded(operation);
     }
 
     public int GetWorldSceneIndex()
