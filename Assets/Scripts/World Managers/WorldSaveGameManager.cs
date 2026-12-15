@@ -191,8 +191,19 @@ public class WorldSaveGameManager : MonoBehaviour
     public void LoadWorldScene(int buildIndex)
     {
         string worldScene = SceneUtility.GetScenePathByBuildIndex(buildIndex);
-        NetworkManager.Singleton.SceneManager.LoadScene(worldScene, LoadSceneMode.Single);
+
+        // "OnLoad" IS CALLED INSIDE "LoadScene", AND GIVES US THE LOAD THAT THE LOADING SCREEN HAS TO FOLLOW
+        NetworkSceneManager networkSceneManager = NetworkManager.Singleton.SceneManager;
+        networkSceneManager.OnLoad += ShowLoadingScreen;
+        networkSceneManager.LoadScene(worldScene, LoadSceneMode.Single);
+        networkSceneManager.OnLoad -= ShowLoadingScreen;
+
         player.LoadGameDataFromCurrentCharacterData(ref currentCharacterData);
+    }
+
+    private void ShowLoadingScreen(ulong clientID, string sceneName, LoadSceneMode loadSceneMode, AsyncOperation operation)
+    {
+        WorldLoadingScreenManager.instance.ShowWhileLoading(operation);
     }
 
     public int GetWorldSceneIndex()

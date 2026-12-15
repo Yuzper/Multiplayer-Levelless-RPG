@@ -2,7 +2,6 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
-using UnityEngine.SceneManagement;
 
 public class WorldLoadingScreenManager : MonoBehaviour
 {
@@ -24,24 +23,25 @@ public class WorldLoadingScreenManager : MonoBehaviour
         DontDestroyOnLoad(gameObject);
     }
 
-    public void LoadScene(int sceneId)
+    // SHOWS THE LOADING SCREEN UNTIL A LOAD THAT SOMETHING ELSE STARTED IS DONE. IT DOES NOT LOAD A SCENE ITSELF,
+    // BECAUSE THE NETWORK MANAGER MUST DO THAT (OTHERWISE THE WORLD IS LOADED TWICE)
+    public void ShowWhileLoading(AsyncOperation operation)
     {
-        StartCoroutine(LoadSceneAsync(sceneId));
+        StartCoroutine(FollowLoad(operation));
     }
 
-    IEnumerator LoadSceneAsync(int sceneId)
+    private IEnumerator FollowLoad(AsyncOperation operation)
     {
-        AsyncOperation operation = SceneManager.LoadSceneAsync(sceneId);
-
         LoadingScreen.SetActive(true);
 
         while (!operation.isDone)
         {
-            float progressValue = Mathf.Clamp01(operation.progress / 0.9f);
-            LoadingBarFill.fillAmount = progressValue;
+            // UNITY STOPS AT 0.9 UNTIL THE SCENE IS SWITCHED ON
+            LoadingBarFill.fillAmount = Mathf.Clamp01(operation.progress / 0.9f);
 
-            yield return new WaitForSeconds(1);
+            yield return null;
         }
+
         LoadingScreen.SetActive(false);
     }
 
