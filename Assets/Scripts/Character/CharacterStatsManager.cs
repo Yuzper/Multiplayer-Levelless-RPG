@@ -18,6 +18,22 @@ public class CharacterStatsManager : MonoBehaviour
     private float staminaTickTimer = 0;
     [SerializeField] float staminaRegenerationDelay = 0.5f;
 
+
+    [Header("Blocking absorptions")]
+    public float blockingPhysicalAbsorption;
+    public float blockingFireAbsorption;
+    public float blockingMagicAbsorption;
+    public float blockingLightningAbsorption;
+    public float blockingHolyAbsorption;
+    public float blockingStability;
+
+    [Header("Poise")]
+    public float totalPoiseDamage;          // How much poise damage we have taken
+    public float offensivePoiseBonus;       //the poise bonus gained from using weapons (heavy weapons have much larger bonus)
+    public float basePoiseDefense;          // the poise gained from armor/talimans ect.
+    public float defaultPoiseResetTime = 4; // the time it takes for poise damage to reset (must not be hit in the time or it will reset)
+    public float poiseResetTimer = 0;       // the current timer for poise reset
+
     protected virtual void Awake()
     {
         character = GetComponent<CharacterManager>();
@@ -26,6 +42,11 @@ public class CharacterStatsManager : MonoBehaviour
     protected virtual void Start()
     {
 
+    }
+
+    protected virtual void Update()
+    {
+        HandlePoiseResetTimer();
     }
 
     // HEALTH
@@ -88,7 +109,8 @@ public class CharacterStatsManager : MonoBehaviour
         float stamina;
 
         // CREATE EQUATION FOR STAMINA CALCULATION
-        stamina = endurance * 10;
+        // 5 PER POINT GIVES A POOL OF 125 AT 25 ENDURANCE (ABOUT 5 ROLLS IN A ROW), SO STAMINA HAS TO BE MANAGED IN A FIGHT
+        stamina = endurance * 5;
 
         return Mathf.RoundToInt(stamina);
     }
@@ -123,6 +145,18 @@ public class CharacterStatsManager : MonoBehaviour
             staminaRegenerationTimer = 0;
         }
 
+    }
+
+    protected virtual void HandlePoiseResetTimer()
+    {
+        if(poiseResetTimer > 0)
+        {
+            poiseResetTimer -= Time.deltaTime;
+        }
+        else
+        {
+            totalPoiseDamage = 0;
+        }
     }
 }
 

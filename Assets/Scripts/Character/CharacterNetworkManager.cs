@@ -27,6 +27,8 @@ public class CharacterNetworkManager : NetworkBehaviour
     public NetworkVariable<ulong> currentTargetNetworkObjectID = new NetworkVariable<ulong>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
 
     [Header("Flags")]
+    public NetworkVariable<bool> isBlocking = new NetworkVariable<bool>(false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+    public NetworkVariable<bool> isAttacking = new NetworkVariable<bool>(false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
     public NetworkVariable<bool> isJumping = new NetworkVariable<bool>(false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
     public NetworkVariable<bool> isSprinting = new NetworkVariable<bool>(false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
     public NetworkVariable<bool> isLockedOn = new NetworkVariable<bool>(false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
@@ -34,6 +36,7 @@ public class CharacterNetworkManager : NetworkBehaviour
     public NetworkVariable<bool> isInvulnerable = new NetworkVariable<bool>(false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
 
     public NetworkVariable<bool> isHoldingDownSpell = new NetworkVariable<bool>(false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+    public NetworkVariable<Vector3> directionLooking = new NetworkVariable<Vector3>(Vector3.forward, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
 
     [Header("Stats")]
     // Constitution determines how much health a character has.
@@ -60,7 +63,10 @@ public class CharacterNetworkManager : NetworkBehaviour
 
     public virtual void CheckHP(float oldValue, float newValue)
     {
-        if (currentHealth.Value <= 0)
+        // ONLY START THE DEATH EVENT WHEN HEALTH DROPS FROM ABOVE 0 TO 0 OR LESS.
+        // THE A.I DEATH EVENT SETS HEALTH BACK TO 0 FROM A NEGATIVE VALUE, WHICH USED TO START A SECOND DEATH EVENT
+        // (DEATH ANIMATION PLAYED TWICE, BOSSES SAVED AND SHOWED "GREAT FOE FELLED" TWICE)
+        if (newValue <= 0 && oldValue > 0)
         {
             StartCoroutine(character.ProcessDeathEvent());
         }
@@ -99,6 +105,11 @@ public class CharacterNetworkManager : NetworkBehaviour
     public virtual void OnIsActiveChanged(bool oldStatus, bool newStatus)
     {
         gameObject.SetActive(isActive.Value);
+    }
+
+    public virtual void OnIsBlockingChanged(bool old, bool newvalue)
+    {
+        character.animator.SetBool("isBlocking", isBlocking.Value);
     }
 
     public void OnIsChargingAttackChanged(bool oldStatus, bool newStatus)
@@ -174,19 +185,11 @@ public class CharacterNetworkManager : NetworkBehaviour
     public void NotifyTheServerOfCharacterDamageServerRpc(
         ulong damagedCharacterID,
         ulong characterCausingDamageID,
-        float physicalDamage,
-        float magicDamage,
-        float fireDamage,
-        float holyDamage,
-        float poiseDamage,
-        float angleHitFrom,
-        float contactPointX,
-        float contactPointY,
-        float contactPointZ)
+        DamageData damageData)
     {
         if (IsServer)
         {
-            NotifyTheServerOfCharacterDamageClientRpc(damagedCharacterID, characterCausingDamageID, physicalDamage, magicDamage, fireDamage, holyDamage, poiseDamage, angleHitFrom, contactPointX, contactPointY, contactPointZ);
+            NotifyTheServerOfCharacterDamageClientRpc(damagedCharacterID, characterCausingDamageID, damageData);
         }
     }
 
@@ -194,44 +197,31 @@ public class CharacterNetworkManager : NetworkBehaviour
     public void NotifyTheServerOfCharacterDamageClientRpc(
         ulong damagedCharacterID,
         ulong characterCausingDamageID,
-        float physicalDamage,
-        float magicDamage,
-        float fireDamage,
-        float holyDamage,
-        float poiseDamage,
-        float angleHitFrom,
-        float contactPointX,
-        float contactPointY,
-        float contactPointZ)
+        DamageData damageData)
     {
-        ProcessCharacterDamageFromServer(damagedCharacterID, characterCausingDamageID, physicalDamage, magicDamage, fireDamage, holyDamage, poiseDamage, angleHitFrom, contactPointX, contactPointY, contactPointZ);
+        ProcessCharacterDamageFromServer(damagedCharacterID, characterCausingDamageID, damageData);
     }
 
     public void ProcessCharacterDamageFromServer(
         ulong damagedCharacterID,
         ulong characterCausingDamageID,
-        float physicalDamage,
-        float magicDamage,
-        float fireDamage,
-        float holyDamage,
-        float poiseDamage,
-        float angleHitFrom,
-        float contactPointX,
-        float contactPointY,
-        float contactPointZ)
+        DamageData damageData)
     {
         CharacterManager damagedCharacter = NetworkManager.Singleton.SpawnManager.SpawnedObjects[damagedCharacterID].gameObject.GetComponent<CharacterManager>();
         CharacterManager characterCausingDamage = NetworkManager.Singleton.SpawnManager.SpawnedObjects[characterCausingDamageID].gameObject.GetComponent<CharacterManager>();
         TakeDamageEffect damageEffect = Instantiate(WorldCharacterEffectsManager.instance.takeDamageEffect);
 
-        damageEffect.physicalDamage = physicalDamage;
-        damageEffect.magicDamage = magicDamage;
-        damageEffect.fireDamage = fireDamage;
-        damageEffect.holyDamage = holyDamage;
-        damageEffect.poiseDamage = poiseDamage;
-        damageEffect.angleHitFrom = angleHitFrom;
-        damageEffect.contactPoint = new Vector3(contactPointX, contactPointY, contactPointZ);
+        damageEffect.physicalDamage = damageData.physicalDamage;
+        damageEffect.magicDamage = damageData.magicDamage;
+        damageEffect.fireDamage = damageData.fireDamage;
+        damageEffect.lightningDamage = damageData.lightningDamage;
+        damageEffect.holyDamage = damageData.holyDamage;
+        damageEffect.poiseDamage = damageData.poiseDamage;
+        damageEffect.angleHitFrom = damageData.angleHitFrom;
+        damageEffect.contactPoint = damageData.contactPoint;
         damageEffect.characterCausingDamage = characterCausingDamage;
+        damageEffect.isMeleeHit = true;
+        damageEffect.hasPlayedImpact = damageData.sendingClientID == NetworkManager.Singleton.LocalClientId;
 
         damagedCharacter.characterEffectsManager.ProcessInstantEffect(damageEffect);
     }

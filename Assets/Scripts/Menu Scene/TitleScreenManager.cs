@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using Unity.Netcode;
 using UnityEngine.UI;
+using UnityEngine.InputSystem;
 
 public class TitleScreenManager : MonoBehaviour
 {
@@ -13,6 +14,7 @@ public class TitleScreenManager : MonoBehaviour
     [SerializeField] GameObject titleScreenLoadMenu;
 
     [Header("Buttons")]
+    [SerializeField] Button pressStartButton;
     [SerializeField] Button loadMenuReturnButton;
     [SerializeField] Button mainMenuNewGameButton;
     [SerializeField] Button mainMenuLoadGameButton;
@@ -40,8 +42,20 @@ public class TitleScreenManager : MonoBehaviour
             Destroy(gameObject);
         }
     }
+
+    private void Update()
+    {
+        // THE BUTTON SAYS "PRESS START", SO THE START BUTTON OF A CONTROLLER PRESSES IT TOO (NOT ONLY A, LIKE IN THE OTHER MENUS)
+        if (pressStartButton.gameObject.activeInHierarchy && Gamepad.current != null && Gamepad.current.startButton.wasPressedThisFrame)
+        {
+            pressStartButton.onClick.Invoke();
+        }
+    }
+
     public void StartNetworkAsHost()
     {
+        // LET PLAYERS ON OTHER PCS JOIN, NOT JUST ONES ON THIS PC
+        Utility_NetworkConnection.SetHostToAcceptPlayersFromOtherPCs();
         NetworkManager.Singleton.StartHost();
     }
 
@@ -50,10 +64,17 @@ public class TitleScreenManager : MonoBehaviour
         WorldSaveGameManager.instance.AttemptToCreateNewGame();
     }
 
+    // THE BUTTON CALLS US INSTEAD OF THE SETTINGS MENU ITSELF. THE SETTINGS MENU OF THE FIRST TIME WE WERE HERE IS KEPT AND THE ONE OF THIS SCENE IS DESTROYED,
+    // SO AFTER RETURNING FROM A GAME THE BUTTON WOULD CALL ONE THAT IS GONE
+    public void OpenSettingsMenu()
+    {
+        SettingsMenuManager.instance.OpenSettingsMenu();
+    }
+
     public void OpenLoadGameMenu()
     {
-        // CLOSE MAIN MENU
-        titleScreenLoadMenu.SetActive(false);
+        // CLOSE MAIN MENU (THIS USED TO DISABLE THE LOAD MENU INSTEAD, SO THE MAIN MENU STAYED VISIBLE BEHIND IT)
+        titleScreenMainMenu.SetActive(false);
 
         // OPEN LOAD MENU
         titleScreenLoadMenu.SetActive(true);

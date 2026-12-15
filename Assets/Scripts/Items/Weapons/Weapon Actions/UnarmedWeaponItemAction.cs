@@ -16,8 +16,8 @@ public class UnarmedWeaponItemAction : WeaponItemAction
         if (playerPerformingAction.isDancing) return;
         if (!playerPerformingAction.characterLocomotionManager.isGrounded) return;
         
-        // MAKES SURE ACTION CAN'T BE PERFORMED IF STAMINA IS LOWER THAN WHAT'S REQUIRED FOR THAT ACTION
-        if (!(playerPerformingAction.playerNetworkManager.currentStamina.Value >= playerPerformingAction.playerCombatManager.CalculateStaminaForAttack(playerPerformingAction.playerCombatManager.currentAttackType)))
+        // SOULS STYLE: WE CAN ATTACK AS LONG AS WE HAVE ANY STAMINA LEFT, EVEN IF THE ATTACK COSTS MORE THAN WE HAVE
+        if (playerPerformingAction.playerNetworkManager.currentStamina.Value <= 0)
         {
             PlayerUIManager.instance.playerUIPopUpManager.SendAbilityAndResourceErrorPopUp("Not Enough Stamina!", false, false, true);
             return;
@@ -36,12 +36,12 @@ public class UnarmedWeaponItemAction : WeaponItemAction
             if (playerPerformingAction.characterCombatManager.lastAttackAnimationPerformed == unarmed_Attack_01)
             {
                 playerPerformingAction.playerNetworkManager.SetCharacterActionHand(false);
-                playerPerformingAction.playerAnimatorManager.PlayerTargetAttackActionAnimation(AttackType.LightAttack02, unarmed_Attack_02, true, true, false, false);
+                playerPerformingAction.playerAnimatorManager.PlayerTargetAttackActionAnimation(weaponPerformingAction, AttackType.LightAttack02, unarmed_Attack_02, false, false, false, false);
             }
             else
             {
                 playerPerformingAction.playerNetworkManager.SetCharacterActionHand(true);
-                playerPerformingAction.playerAnimatorManager.PlayerTargetAttackActionAnimation(AttackType.LightAttack01, unarmed_Attack_01, true, true, false, false);
+                playerPerformingAction.playerAnimatorManager.PlayerTargetAttackActionAnimation(weaponPerformingAction, AttackType.LightAttack01, unarmed_Attack_01, false, false, false, false);
             }
         }
         // OTHERWISE, IF WE ARE NOT ALREADY ATTACKING JUST PERFORM A REGULAR ATTACK
@@ -49,7 +49,7 @@ public class UnarmedWeaponItemAction : WeaponItemAction
         else if (!playerPerformingAction.isPerformingAction)
         {
             playerPerformingAction.playerNetworkManager.SetCharacterActionHand(true);
-            playerPerformingAction.playerAnimatorManager.PlayerTargetAttackActionAnimation(AttackType.LightAttack01, unarmed_Attack_01, true, true, false, false);
+            playerPerformingAction.playerAnimatorManager.PlayerTargetAttackActionAnimation(weaponPerformingAction, AttackType.LightAttack01, unarmed_Attack_01, false, false, false, false);
         }
     }
     

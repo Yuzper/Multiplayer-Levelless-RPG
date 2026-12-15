@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using Unity.Netcode;
+using UnityEngine.TextCore.Text;
 
 public class CharacterManager : NetworkBehaviour
 {
@@ -21,6 +22,8 @@ public class CharacterManager : NetworkBehaviour
 
     [HideInInspector] public CharacterSpellManager characterSpellManager;
 
+    [HideInInspector] public CharacterUIManager characterUIManger;
+
 
     [Header("Character group")]
     public CharacterGroup characterGroup;
@@ -32,7 +35,7 @@ public class CharacterManager : NetworkBehaviour
     // Start is called before the first frame update
     protected virtual void Awake()
     {
-        DontDestroyOnLoad(this);
+        // ONLY PLAYERS ARE KEPT BETWEEN SCENES (SEE PlayerManager.Awake). A.I CHARACTERS BELONG TO THEIR SCENE
 
         characterController = GetComponent<CharacterController>();
         animator = GetComponent<Animator>();
@@ -45,6 +48,7 @@ public class CharacterManager : NetworkBehaviour
         characterLocomotionManager = GetComponent<CharacterLocomotionManager>();
         characterStatsManager = GetComponent<CharacterStatsManager>();
         characterSpellManager = GetComponent<CharacterSpellManager>();
+        characterUIManger = GetComponent<CharacterUIManager>();
     }
 
     protected virtual void Start()
@@ -54,12 +58,16 @@ public class CharacterManager : NetworkBehaviour
 
     protected virtual void Update()
     {
+        characterAnimatorManager.HandleHitStop();
+
         animator.SetBool("isGrounded", characterLocomotionManager.isGrounded);
         // IF THIS CHARACTER IS BEING CONTROLLED FROM OUR SIDE, THEN ASSIGN ITS NETWORK POSITION OF OUR TRANSFORM
         if (IsOwner)
         {
             characterNetworkManager.networkPosition.Value = transform.position;
             characterNetworkManager.networkRotation.Value = transform.rotation;
+            // WHERE A PLAYER'S CROSSHAIR POINTS IS SET IN PlayerManager. IT USED TO BE SET HERE FOR EVERY CHARACTER WE OWN,
+            // WHICH ALSO SENT THE HOST'S CROSSHAIR DIRECTION OVER THE NETWORK FOR EVERY ENEMY, EVERY FRAME
         }
         // IF THIS CHARACTER IS BEING CONTROLLED FROM ELSE WHERE, THEN ASSIGN ITS POSITION HERE LOCALLY BY THE POSITION OF ITS NETWORK TRANSFORM
         else
@@ -84,6 +92,16 @@ public class CharacterManager : NetworkBehaviour
     }
 
     protected virtual void FixedUpdate()
+    {
+
+    }
+
+    protected virtual void OnEnable()
+    {
+
+    }
+
+    protected virtual void OnDisable()
     {
 
     }

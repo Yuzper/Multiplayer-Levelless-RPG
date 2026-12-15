@@ -16,6 +16,7 @@ MonoBehaviour:
   itemIcon: {fileID: 21300000, guid: 99a8654e0c7f03b45be5477c4f70316c, type: 3}
   itemDescription: Not that Elder Wand...this one is just old.
   itemID: 5
+  weaponAnimator: {fileID: 22100000, guid: c72cd63a505da6447abdc43ca52d9790, type: 2}
   weaponModel: {fileID: 4529401283476615296, guid: c166988f3d83c004f940d703e405a53d,
     type: 3}
   weaponType: 12
@@ -50,6 +51,8 @@ MonoBehaviour:
   oneHandMainHandMouseAttack: {fileID: 11400000, guid: d74c38820cabc804b92c03dd0571a902,
     type: 2}
   oneHandHeavyMainHandMouseAttack: {fileID: 11400000, guid: 71a263f0dd4081141a634d18936fc302,
+    type: 2}
+  oneHandOffHandMouseAction: {fileID: 11400000, guid: 9dc5c7f2f79a64f4d832bd9b96100af7,
     type: 2}
   whooshes:
   - {fileID: 8300000, guid: 8b70a0fb40c237241a538f9ea21485cf, type: 3}

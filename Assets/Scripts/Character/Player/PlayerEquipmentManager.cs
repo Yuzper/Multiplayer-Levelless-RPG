@@ -6,7 +6,8 @@ public class PlayerEquipmentManager : CharacterEquipmentManager
 {
     PlayerManager player;
     public WeaponModelInstantiationSlot mainHandSlot;
-    public WeaponModelInstantiationSlot offHandSlot;
+    public WeaponModelInstantiationSlot offHandWeaponSlot;
+    public WeaponModelInstantiationSlot offHandShieldSlot;
 
     [SerializeField] WeaponManager mainHandWeaponManager;
     [SerializeField] WeaponManager offHandWeaponManager;
@@ -56,9 +57,13 @@ public class PlayerEquipmentManager : CharacterEquipmentManager
             {
                 mainHandSlot = weaponSlot;
             }
-            else if (weaponSlot.weaponSlot == WeaponModelSlot.LeftHand)
+            else if (weaponSlot.weaponSlot == WeaponModelSlot.LeftHandWeaponSlot)
             {
-                offHandSlot = weaponSlot;
+                offHandWeaponSlot = weaponSlot;
+            }
+            else if (weaponSlot.weaponSlot == WeaponModelSlot.LeftHandShieldSlot)
+            {
+                offHandShieldSlot = weaponSlot;
             }
         }
     }
@@ -83,86 +88,18 @@ public class PlayerEquipmentManager : CharacterEquipmentManager
             // ASSIGN WEAPONS DAMAGE, TO ITS COLLIDER
             mainHandWeaponManager = mainHandWeaponModel.GetComponent<WeaponManager>();
             mainHandWeaponManager.SetWeaponDamage(player, player.playerInventoryManager.currentMainHandWeapon);
+            player.playerAnimatorManager.UpdateAnimatorController(player.playerInventoryManager.currentMainHandWeapon.weaponAnimator);
+
             // Play draw weapon sound
             DecideDrawWeaponSound(player.playerInventoryManager.currentMainHandWeapon);
         }
     }
-    /*
-    public void SwitchRightWeapon_old()
-    {
-        if (!player.IsOwner) return;
-
-        // PLAY SWAPPING ANIMATION                               AnimationName ,isPerformingAction, applyRootMotion, canRotate, canMove
-        player.playerAnimatorManager.PlayerTargetActionAnimation("Swap_Weapon_Right", false, false, true, true);
-
-        WeaponItems selectedWeapon = null;
-        // TOGO https://youtu.be/xrw_yOGp9Jo?si=t52MywHL2l_Lq-Np&t=644
-        // From this timestamp he explains Elden Ring/Dark Souls weapon system, which is the initial implementation, might be changed later on.
-
-        // ADD ONE TO OUR INDEX TO SWITCH TO THE NEXT POTENTIAL WEAPON
-        player.playerInventoryManager.rightHandWeaponIndex += 1;
-
-        // IF OUR INDEX IS OUT OF BOUNDS, RESET IT TO POSITION #1 (0)
-        if (player.playerInventoryManager.rightHandWeaponIndex < 0 || player.playerInventoryManager.rightHandWeaponIndex > 2)
-        {
-            player.playerInventoryManager.rightHandWeaponIndex = 0;
-
-            // WE CHECK IF WE ARE HOLDING, MORE THAN ONE WEAPON
-            float weaponCount = 0;
-            WeaponItems firstWeapon = null;
-            int firstWeaponPosition = 0;
-
-            for (int i = 0; i < player.playerInventoryManager.weaponsInRightHandSlots.Length; i++)
-            {
-                if (player.playerInventoryManager.weaponsInRightHandSlots[i].itemID != WorldItemDatabase.instance.unarmedWeapon.itemID)
-                {
-                    weaponCount += 1;
-
-                    if (firstWeapon == null)
-                    {
-                        firstWeapon = player.playerInventoryManager.weaponsInRightHandSlots[i];
-                        firstWeaponPosition = i;
-                    }
-                }
-            }
-
-            if (weaponCount <= 1)
-            {
-                player.playerInventoryManager.rightHandWeaponIndex = -1;
-                selectedWeapon = WorldItemDatabase.instance.unarmedWeapon;
-                player.playerNetworkManager.currentRightHandWeaponID.Value = selectedWeapon.itemID;
-            }
-            else
-            {
-                player.playerInventoryManager.rightHandWeaponIndex = firstWeaponPosition;
-                player.playerNetworkManager.currentRightHandWeaponID.Value = firstWeapon.itemID;
-            }
-            return;
-        }
-
-        foreach (WeaponItems weapon in player.playerInventoryManager.weaponsInRightHandSlots)
-        {
-            // IF THIS WEAPON IS NOT EQUAL TO THE UNARMED WEAPON
-            if (player.playerInventoryManager.weaponsInRightHandSlots[player.playerInventoryManager.rightHandWeaponIndex].itemID != WorldItemDatabase.instance.unarmedWeapon.itemID)
-            {
-                selectedWeapon = player.playerInventoryManager.weaponsInRightHandSlots[player.playerInventoryManager.rightHandWeaponIndex];
-                player.playerNetworkManager.currentRightHandWeaponID.Value = player.playerInventoryManager.weaponsInRightHandSlots[player.playerInventoryManager.rightHandWeaponIndex].itemID;
-                // Play draw weapon sound
-                DecideDrawWeaponSound(selectedWeapon);
-                return;
-            }
-        }
-
-        if (selectedWeapon == null && player.playerInventoryManager.rightHandWeaponIndex <= 2)
-        {
-            SwitchMainHandWeapon();
-        }
-    }
-    */
 
     public void SwitchMainHandWeapon()
     {
         if (!player.IsOwner) return;
+        // SWAPPING RESETS OUR ACTION FLAGS, SO DOING IT DURING AN ATTACK OR ROLL WOULD CUT THAT OFF HALFWAY
+        if (player.isPerformingAction) return;
 
         // PLAY SWAPPING ANIMATION                               AnimationName ,isPerformingAction, applyRootMotion, canRotate, canMove
         player.playerAnimatorManager.PlayerTargetActionAnimation("Swap_Weapon_Right", false, false, true, true);
@@ -190,17 +127,17 @@ public class PlayerEquipmentManager : CharacterEquipmentManager
         
         if (selectedWeapon.weaponType == WeaponType.Unarmed)
         {
-            TutorialManager.instance.TurnTutorialOn("movement");
+            TutorialManager.instance.TurnTutorialOn(TutorialType.Movement);
         }
         else if (selectedWeapon.weaponType == WeaponType.Staff || selectedWeapon.weaponType == WeaponType.Wand) // Toggles crosshair on/off
         {
-            TutorialManager.instance.TurnTutorialOn("spell");
+            TutorialManager.instance.TurnTutorialOn(TutorialType.Spell);
             PlayerUIManager.instance.playerUIHudManager.ToggleCrosshairOn();
         }
         else
         {
             //spellDrawingCanvas.CloseSpellDrawingMenu();
-            TutorialManager.instance.TurnTutorialOn("melee");
+            TutorialManager.instance.TurnTutorialOn(TutorialType.Melee);
             PlayerUIManager.instance.playerUIHudManager.ToggleCrosshairOff();
         }
 
@@ -213,11 +150,30 @@ public class PlayerEquipmentManager : CharacterEquipmentManager
         if (player.playerInventoryManager.currentOffHandWeapon != null)
         {
             // REMOVE OLD WEAPON
-            offHandSlot.UnloadWeapon();
+            if(offHandWeaponSlot.currentWeaponModel != null)
+            {
+                offHandWeaponSlot.UnloadWeapon();
+            }
+            if (offHandShieldSlot.currentWeaponModel != null)
+            {
+                offHandShieldSlot.UnloadWeapon();
+            }
+
 
             // BRING IN NEW WEAPON
             offHandWeaponModel = Instantiate(player.playerInventoryManager.currentOffHandWeapon.weaponModel);
-            offHandSlot.LoadWeapon(offHandWeaponModel);
+
+            switch (player.playerInventoryManager.currentOffHandWeapon.weaponModelType)
+            {
+                case WeaponModelType.Weapon:
+                    offHandWeaponSlot.LoadWeapon(offHandWeaponModel);
+                    break;
+                case WeaponModelType.Shield:
+                    offHandShieldSlot.LoadWeapon(offHandWeaponModel);
+                    break;
+                default: break;
+            }
+
             // ASSIGN WEAPONS DAMAGE, TO ITS COLLIDER
             offHandWeaponManager = offHandWeaponModel.GetComponent<WeaponManager>();
             offHandWeaponManager.SetWeaponDamage(player, player.playerInventoryManager.currentOffHandWeapon);
@@ -225,84 +181,12 @@ public class PlayerEquipmentManager : CharacterEquipmentManager
             DecideDrawWeaponSound(player.playerInventoryManager.currentOffHandWeapon);
         }
     }
-    /*
-    public void SwitchLeftWeapon_old()
-    {
-        if (!player.IsOwner) return;
-
-        // PLAY SWAPPING ANIMATION                               AnimationName ,isPerformingAction, applyRootMotion, canRotate, canMove
-        player.playerAnimatorManager.PlayerTargetActionAnimation("Swap_Weapon_Right", false, false, true, true);
-
-        WeaponItems selectedWeapon = null;
-        // TOGO https://youtu.be/xrw_yOGp9Jo?si=t52MywHL2l_Lq-Np&t=644
-        // From this timestamp he explains Elden Ring/Dark Souls weapon system, which is the initial implementation, might be changed later on.
-
-        // ADD ONE TO OUR INDEX TO SWITCH TO THE NEXT POTENTIAL WEAPON
-        player.playerInventoryManager.leftHandWeaponIndex += 1;
-
-        // IF OUR INDEX IS OUT OF BOUNDS, RESET IT TO POSITION #1 (0)
-        if (player.playerInventoryManager.leftHandWeaponIndex < 0 || player.playerInventoryManager.leftHandWeaponIndex > 2)
-        {
-            player.playerInventoryManager.leftHandWeaponIndex = 0;
-
-            // WE CHECK IF WE ARE HOLDING, MORE THAN ONE WEAPON
-            float weaponCount = 0;
-            WeaponItems firstWeapon = null;
-            int firstWeaponPosition = 0;
-
-            for (int i = 0; i < player.playerInventoryManager.weaponsInLeftHandSlots.Length; i++)
-            {
-                if (player.playerInventoryManager.weaponsInLeftHandSlots[i].itemID != WorldItemDatabase.instance.unarmedWeapon.itemID)
-                {
-                    weaponCount += 1;
-
-                    if (firstWeapon == null)
-                    {
-                        firstWeapon = player.playerInventoryManager.weaponsInLeftHandSlots[i];
-                        firstWeaponPosition = i;
-                    }
-                }
-            }
-
-            if (weaponCount <= 1)
-            {
-                player.playerInventoryManager.leftHandWeaponIndex = -1;
-                selectedWeapon = WorldItemDatabase.instance.unarmedWeapon;
-                player.playerNetworkManager.currentLeftHandWeaponID.Value = selectedWeapon.itemID;
-            }
-            else
-            {
-                player.playerInventoryManager.leftHandWeaponIndex = firstWeaponPosition;
-                player.playerNetworkManager.currentLeftHandWeaponID.Value = firstWeapon.itemID;
-            }
-            return;
-        }
-
-        foreach (WeaponItems weapon in player.playerInventoryManager.weaponsInLeftHandSlots)
-        {
-            // IF THIS WEAPON IS NOT EQUAL TO THE UNARMED WEAPON
-            if (player.playerInventoryManager.weaponsInLeftHandSlots[player.playerInventoryManager.leftHandWeaponIndex].itemID != WorldItemDatabase.instance.unarmedWeapon.itemID)
-            {
-                selectedWeapon = player.playerInventoryManager.weaponsInLeftHandSlots[player.playerInventoryManager.leftHandWeaponIndex];
-                player.playerNetworkManager.currentLeftHandWeaponID.Value = player.playerInventoryManager.weaponsInLeftHandSlots[player.playerInventoryManager.leftHandWeaponIndex].itemID;
-                // Play draw weapon sound
-                DecideDrawWeaponSound(selectedWeapon);
-                return;
-            }
-        }
-
-        if (selectedWeapon == null && player.playerInventoryManager.leftHandWeaponIndex <= 2)
-        {
-            SwitchOffHandWeapon();
-        }
-
-        
-    }
-    */
 
     public void SwitchOffHandWeapon()
     {
         if (!player.IsOwner) return;
+        // SWAPPING RESETS OUR ACTION FLAGS, SO DOING IT DURING AN ATTACK OR ROLL WOULD CUT THAT OFF HALFWAY
+        if (player.isPerformingAction) return;
 
         // PLAY SWAPPING ANIMATION                               AnimationName ,isPerformingAction, applyRootMotion, canRotate, canMove
         player.playerAnimatorManager.PlayerTargetActionAnimation("Swap_Weapon_Right", false, false, true, true);

@@ -14,6 +14,10 @@ public class ResetActionFlag : StateMachineBehaviour
             character = animator.GetComponent<CharacterManager>();
         }
 
+        // THE UPPER BODY LAYER HAS ITS OWN EMPTY STATE, WHICH IT RETURNS TO AFTER SWAPPING WEAPONS OR CASTING A SPELL. IF AN ATTACK, ROLL OR JUMP STARTED
+        // ON THE ACTION LAYER IN THE MEANTIME IT IS NOT OVER YET, SO LEAVE THE FLAGS ALONE. THE ACTION LAYER RESETS THEM WHEN IT RETURNS TO ITS OWN EMPTY STATE
+        if (IsActionLayerBusy(animator, layerIndex)) return;
+
         // THIS IS CALLED WHEN THE ACTION ENDS, AND STATE RETURNS TO EMPTY.
         character.isPerformingAction = false;
         character.isDancing = false;
@@ -22,7 +26,8 @@ public class ResetActionFlag : StateMachineBehaviour
         character.characterLocomotionManager.canMove = true;
         character.characterLocomotionManager.isRolling = false;
         character.characterLocomotionManager.isBackstepping = false;
-        character.characterLocomotionManager.useMouseForRotation = false;
+        // IF WE STILL HOLD OUR GUARD UP (AFTER A BLOCKED HIT FOR EXAMPLE) WE KEEP FACING OUR CAMERA
+        character.characterLocomotionManager.useMouseForRotation = character.characterNetworkManager.isBlocking.Value;
         character.characterCombatManager.DisableCanDoCombo();
         character.characterCombatManager.DisableCanDoRollingAttack();
         character.characterCombatManager.DisableCanDoBackstepAttack();
@@ -46,7 +51,22 @@ public class ResetActionFlag : StateMachineBehaviour
         {
             character.characterNetworkManager.isJumping.Value = false;
             character.characterNetworkManager.isInvulnerable.Value = false;
+            character.characterNetworkManager.isAttacking.Value = false;
         }
+    }
+
+    private bool IsActionLayerBusy(Animator animator, int layerIndex)
+    {
+        int actionLayerIndex = animator.GetLayerIndex("Action Override");
+
+        // THIS ANIMATOR HAS NO ACTION LAYER, OR IT IS THE ACTION LAYER ITSELF THAT RETURNED TO EMPTY
+        if (actionLayerIndex == -1 || actionLayerIndex == layerIndex) return false;
+
+        AnimatorStateInfo actionState = animator.IsInTransition(actionLayerIndex)
+            ? animator.GetNextAnimatorStateInfo(actionLayerIndex)
+            : animator.GetCurrentAnimatorStateInfo(actionLayerIndex);
+
+        return actionState.shortNameHash != Animator.StringToHash("Empty");
     }
 
     // OnStateUpdate is called on each Update frame between OnStateEnter and OnStateExit callbacks

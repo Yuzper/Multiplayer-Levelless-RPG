@@ -37,7 +37,8 @@ public class CombatStanceState : AIState
         {
             if (!aiCharacter.aiCharacterNetworkManager.isMoving.Value)
             {
-                if (aiCharacter.aICharacterCombatManager.viewableAngle < -30 || aiCharacter.aICharacterCombatManager.viewableAngle > -30)
+                // ONLY PIVOT WHEN THE TARGET IS MORE THAN 30 DEGREES TO EITHER SIDE (THIS SAID "> -30", WHICH IS ALWAYS TRUE TOGETHER WITH "< -30")
+                if (aiCharacter.aICharacterCombatManager.viewableAngle < -30 || aiCharacter.aICharacterCombatManager.viewableAngle > 30)
                     aiCharacter.aICharacterCombatManager.PivotTowardsTarget(aiCharacter);
             }
         }
@@ -45,7 +46,7 @@ public class CombatStanceState : AIState
         aiCharacter.aICharacterCombatManager.RotateTowardsAgent(aiCharacter);
 
         if (aiCharacter.aICharacterCombatManager.currentTarget == null)
-            return SwitchState(aiCharacter, aiCharacter.idle);
+            return SwitchState(aiCharacter, aiCharacter.GetStateWithoutTarget());
 
         // IF WE DO NOT HAVE AN ATTACK, GET ONE
         if (!hasAttack)
@@ -62,9 +63,7 @@ public class CombatStanceState : AIState
         if (aiCharacter.aICharacterCombatManager.distanceFromTarget > maximumEngagementDistance)
             return SwitchState(aiCharacter, aiCharacter.pursueTarget);
 
-        UnityEngine.AI.NavMeshPath path = new UnityEngine.AI.NavMeshPath();
-        aiCharacter.navmeshAgent.CalculatePath(aiCharacter.aICharacterCombatManager.currentTarget.transform.position, path);
-        aiCharacter.navmeshAgent.SetPath(path);
+        aiCharacter.aiCharacterLocomotionManager.UpdatePathToTarget(aiCharacter);
 
         return this;
     }

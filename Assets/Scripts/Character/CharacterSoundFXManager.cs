@@ -37,7 +37,8 @@ public class CharacterSoundFXManager : MonoBehaviour
     public void PlaySoundFX(AudioClip soundFX, float volume = 1, bool randomizePitch = true, float pitchRandom = 0.1f)
     {
         if (soundFX == null) return;
-        audioSource.PlayOneShot(soundFX, volume);
+
+        // SET THE PITCH BEFORE PLAYING (IT USED TO BE SET AFTER, SO THE RANDOM PITCH WAS APPLIED TO THE NEXT SOUND INSTEAD OF THIS ONE)
         // RESETS PITCH
         audioSource.pitch = 1;
 
@@ -45,6 +46,8 @@ public class CharacterSoundFXManager : MonoBehaviour
         {
             audioSource.pitch += Random.Range(-pitchRandom, pitchRandom);
         }
+
+        audioSource.PlayOneShot(soundFX, volume);
     }
 
 
@@ -97,5 +100,10 @@ public class CharacterSoundFXManager : MonoBehaviour
     {
         if (footstepsDefault.Length > 0)
             PlaySoundFX(WorldSoundFXManager.instance.ChooseRandomSFXFromArray(footstepsDefault));
+    }
+
+    public virtual void PlayBlockSFX()
+    {
+
     }
 }

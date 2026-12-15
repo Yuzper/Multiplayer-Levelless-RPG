@@ -6,6 +6,9 @@ using UnityEngine.AI;
 [CreateAssetMenu(menuName = "A.I/States/PursueTarget")]
 public class PursueTargetState : AIState
 {
+    [Header("Give Up")]
+    [Tooltip("If our target gets further away than this, we stop chasing them and go back to wandering. Bosses never give up")]
+    [SerializeField] float maximumChaseDistance = 30;
 
     public override AIState Tick(AICharacterManager aiCharacter)
     {
@@ -14,7 +17,19 @@ public class PursueTargetState : AIState
         if (aiCharacter.isPerformingAction) return this;
 
         // check if target is null, if yes go back to Idle State
-        if (aiCharacter.aICharacterCombatManager.currentTarget == null) return SwitchState(aiCharacter, aiCharacter.idle);
+        if (aiCharacter.aICharacterCombatManager.currentTarget == null) return SwitchState(aiCharacter, aiCharacter.GetStateWithoutTarget());
+
+        // IF OUR TARGET DIED OR GOT AWAY, FORGET THEM. BOSSES KEEP FIGHTING IN THEIR ARENA, SO THEY DO NOT GIVE UP ON DISTANCE
+        // (WE MEASURE THE DISTANCE HERE, BECAUSE "distanceFromTarget" IS ONLY UPDATED AFTER THIS TICK AND CAN STILL BELONG TO AN OLD TARGET)
+        CharacterManager target = aiCharacter.aICharacterCombatManager.currentTarget;
+        bool targetGotAway = !(aiCharacter is AIBossCharacterManager) &&
+            Vector3.Distance(aiCharacter.transform.position, target.transform.position) > maximumChaseDistance;
+
+        if (target.isDead.Value || targetGotAway)
+        {
+            aiCharacter.aICharacterCombatManager.SetTarget(null);
+            return SwitchState(aiCharacter, aiCharacter.GetStateWithoutTarget());
+        }
 
         // make sure navmesh agent is active, if not -> enable it
         if (!aiCharacter.navmeshAgent.enabled)
@@ -44,15 +59,8 @@ public class PursueTargetState : AIState
         // of target is not reachable and they are too far away -> return home
 
         // PURSUE TARGET LOGIC
-        //TODO Performance
-        // this calculating of path is costly
-        // if we have a lot of enemies doing this at the same time we might notice fps drop
-        // IDEA for how to solve (call this in an IEnumerator every 0,1 sec instead of doing it in FixedUpdate
-        
-        // This is also used in CombatStanceState
-        NavMeshPath path = new NavMeshPath();
-        aiCharacter.navmeshAgent.CalculatePath(aiCharacter.aICharacterCombatManager.currentTarget.transform.position, path);
-        aiCharacter.navmeshAgent.SetPath(path);
+        // CALCULATING A PATH IS COSTLY, SO IT IS ONLY RECALCULATED A FEW TIMES A SECOND (SEE AICharacterLocomotionManager)
+        aiCharacter.aiCharacterLocomotionManager.UpdatePathToTarget(aiCharacter);
 
         return this;
     }

@@ -1,7 +1,10 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
+// RUNS BEFORE OTHER SCRIPTS, SO THEY NEVER SEE THE CAMERA WHILE IT IS SHAKEN (SEE "Update")
+[DefaultExecutionOrder(-100)]
 public class PlayerCamera : MonoBehaviour
 {
     public static PlayerCamera instance;
@@ -13,6 +16,9 @@ public class PlayerCamera : MonoBehaviour
     [SerializeField] float cameraSmoothSpeed = 1; // THE BIGGER THIS NUMBER, THE LONGER FOR THE CAMERA TO REACH ITS POSITION DURING MOVEMENT
     [SerializeField] float leftAndRightRotationSpeed = 100;
     [SerializeField] float upAndDownRotationSpeed = 100;
+    [Tooltip("Degrees per second while the camera stick of a controller is pushed all the way")]
+    [SerializeField] float stickLeftAndRightRotationSpeed = 180;
+    [SerializeField] float stickUpAndDownRotationSpeed = 120;
     [SerializeField] float minimumPivot = -40;
     [SerializeField] float maximumPivot = 60;
     [SerializeField] float cameraCollisionRadius = 0.2f;
@@ -47,6 +53,24 @@ public class PlayerCamera : MonoBehaviour
     public float maxZoom = 60f;
     private float targetZoom;
 
+    [Header("Camera Shake")]
+    [Tooltip("How far the camera turns when the hardest hit lands, in degrees. Weaker hits shake it less. Set to 0 to turn camera shake off")]
+    [SerializeField] float maximumShakeAngle = 1.5f;
+    [Tooltip("How long the camera shakes after the weakest hit, in seconds")]
+    [SerializeField] float minimumShakeTime = 0.2f;
+    [Tooltip("How long the camera shakes after the hardest hit, in seconds")]
+    [SerializeField] float maximumShakeTime = 0.4f;
+    [Tooltip("How many times the camera moves back and forth each second while it shakes")]
+    [SerializeField] float shakesPerSecond = 12;
+    private Quaternion unshakenCameraRotation;
+    private Vector3 shakeDirection;
+    private float shakeStrength = 0;
+    private float shakeDuration = 0;
+    private float shakeTimer = 0; // HOW LONG WE HAVE BEEN SHAKING
+
+    // THE SPEEDS AND SMOOTHING FACTORS ABOVE WERE TUNED AT 60 FPS. WE SCALE BY THIS SO THE CAMERA FEELS THE SAME AT EVERY FRAME RATE
+    private const float tunedFrameRate = 60f;
+
     private void Awake()
     {
         if (instance == null)
@@ -63,7 +87,14 @@ public class PlayerCamera : MonoBehaviour
     {
         DontDestroyOnLoad(gameObject);
         cameraZPosition = cameraObject.transform.localPosition.z;
+        unshakenCameraRotation = cameraObject.transform.localRotation;
         targetZoom = 4;
+    }
+
+    private void Update()
+    {
+        // THE SHAKE IS ONLY FOR OUR EYES. WE TAKE IT OFF AGAIN BEFORE ANYTHING USES THE CAMERA TO AIM A SPELL OR TO DECIDE WHICH WAY WE WALK
+        cameraObject.transform.localRotation = unshakenCameraRotation;
     }
 
     public void HandleAllCameraActions()
@@ -74,18 +105,69 @@ public class PlayerCamera : MonoBehaviour
             HandleRotations();
             HandleCollisions();
             HandlePlayerZoom();
+            HandleShake();
         }
+    }
+
+    // SHAKES THE CAMERA. THE STRENGTH GOES FROM 0 (NOTHING) TO 1 (THE HARDEST HIT)
+    public void Shake(float strength)
+    {
+        if (!Utility_Settings.IsCameraShakeOn) return;
+
+        strength = Mathf.Clamp01(strength);
+
+        // A WEAK HIT DOES NOT CUT OFF THE SHAKE OF A STRONGER ONE. WE ALSO DO NOT ADD THEM UP, SO HITTING A GROUP DOES NOT MAKE THE CAMERA GO WILD
+        if (strength <= GetCurrentShakeStrength()) return;
+
+        shakeStrength = strength;
+        shakeDuration = Mathf.Lerp(minimumShakeTime, maximumShakeTime, strength);
+        shakeTimer = 0;
+
+        // A RANDOM DIRECTION (UP/DOWN AND LEFT/RIGHT), PLUS A BIT OF TILT, SO IT IS NOT THE SAME EVERY TIME
+        float angle = Random.Range(0, 2 * Mathf.PI);
+        float tilt = Random.value < 0.5f ? -0.5f : 0.5f;
+        shakeDirection = new Vector3(Mathf.Cos(angle), Mathf.Sin(angle), tilt);
+    }
+
+    // FADES OUT TO 0, FAST AT FIRST
+    private float GetCurrentShakeStrength()
+    {
+        if (shakeTimer >= shakeDuration) return 0;
+
+        float timeLeft = 1 - shakeTimer / shakeDuration;
+
+        return shakeStrength * timeLeft * timeLeft;
+    }
+
+    private void HandleShake()
+    {
+        float currentStrength = GetCurrentShakeStrength();
+
+        if (currentStrength <= 0) return;
+
+        // STARTS AT ITS FURTHEST POINT, SO THE CAMERA JOLTS IN THE SAME FRAME THE HIT LANDS. WE ONLY TURN THE CAMERA, SO IT NEVER MOVES INTO A WALL
+        float swing = Mathf.Cos(shakeTimer * shakesPerSecond * 2 * Mathf.PI);
+        Vector3 shakeAngles = shakeDirection * (maximumShakeAngle * currentStrength * swing);
+        cameraObject.transform.localRotation = unshakenCameraRotation * Quaternion.Euler(shakeAngles);
+
+        shakeTimer += Time.deltaTime;
     }
 
     private void HandleFollowTarget()
     {
-        Vector3 targetCameraPosition = Vector3.SmoothDamp(transform.position, player.transform.position, ref cameraVelocity, cameraSmoothSpeed * Time.deltaTime);
+        // SMOOTH TIME IS IN SECONDS, SO IT MUST NOT SHRINK WITH DELTA TIME (THAT MADE THE CAMERA CATCH UP FASTER AT HIGH FPS)
+        Vector3 targetCameraPosition = Vector3.SmoothDamp(transform.position, player.transform.position, ref cameraVelocity, cameraSmoothSpeed / tunedFrameRate);
         transform.position = targetCameraPosition;
     }
 
     private void HandlePlayerZoom()
     {
-        float scrollWheel = -Input.GetAxis("Mouse ScrollWheel"); // A minus in front since the standard input is reverse of what is expected from a zoom.
+        // THE MOUSE WHEEL SCROLLS THROUGH THE KEYBINDS WHILE THE SETTINGS MENU IS OPEN
+        if (SettingsMenuManager.instance != null && SettingsMenuManager.instance.settingsMenu.activeSelf) return;
+
+        // THE INPUT SYSTEM GIVES 120 PER NOTCH OF THE MOUSE WHEEL (ON WINDOWS), THE OLD "Mouse ScrollWheel" AXIS GAVE 0.1, SO WE SCALE IT TO KEEP THE SAME ZOOM SPEED
+        float scrollWheelNotches = Mouse.current != null ? Mouse.current.scroll.ReadValue().y / 120f : 0;
+        float scrollWheel = -scrollWheelNotches * 0.1f; // A minus in front since the standard input is reverse of what is expected from a zoom.
 
         // Adjust the target zoom based on scroll input
         targetZoom += scrollWheel * zoomSpeed;
@@ -100,34 +182,49 @@ public class PlayerCamera : MonoBehaviour
 
     private void HandleRotations()
     {
-        // IF LOCKED ON, FORCE ROTATION TOWARDS TARGET
-        if (player.playerNetworkManager.isLockedOn.Value)
+        // IF LOCKED ON, FORCE ROTATION TOWARDS TARGET (THE TARGET CAN BE DESPAWNED WHILE WE ARE LOCKED ON, SO WE CHECK IT STILL EXISTS)
+        if (player.playerNetworkManager.isLockedOn.Value && player.playerCombatManager.currentTarget != null)
         {
+            // TURN THE PER-FRAME FOLLOW FACTOR INTO ONE THAT GIVES THE SAME RESULT PER SECOND AT ANY FRAME RATE
+            float lockOnFollowFactor = GetFrameRateIndependentLerpFactor(lockOnTargetFollowSpeed);
+
             // THIS ROTATES THIS GAMEOBJECT
             Vector3 rotationDirection = player.playerCombatManager.currentTarget.characterCombatManager.lockOnTransform.position - transform.position;
             rotationDirection.Normalize();
             rotationDirection.y = 0;
             Quaternion targetRotation = Quaternion.LookRotation(rotationDirection);
-            transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, lockOnTargetFollowSpeed);
+            transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, lockOnFollowFactor);
 
             // THIS ROTATES THE PIVOT OBJECT
             rotationDirection = player.playerCombatManager.currentTarget.characterCombatManager.lockOnTransform.position - cameraPivotTransform.position;
             rotationDirection.Normalize();
 
             targetRotation = Quaternion.LookRotation(rotationDirection);
-            cameraPivotTransform.transform.rotation = Quaternion.Slerp(cameraPivotTransform.rotation, targetRotation, lockOnTargetFollowSpeed);
+            cameraPivotTransform.transform.rotation = Quaternion.Slerp(cameraPivotTransform.rotation, targetRotation, lockOnFollowFactor);
 
             // SAVE OUR ROTATIONS TO OUR LOOK ANGLES, SO WHEN WE UNLOCK IT DOESNT SNAP TOO FAR AWAY
+            // THE PITCH LIVES ON THE PIVOT, NOT ON THIS GAMEOBJECT (WHICH ONLY YAWS), AND EULER ANGLES ARE 0-360 SO WE CONVERT TO -180..180
             leftAndRightLookAngle = transform.eulerAngles.y;
-            upAndDownLookAngle = transform.eulerAngles.x;
+            float pivotPitch = cameraPivotTransform.localEulerAngles.x;
+            if (pivotPitch > 180)
+                pivotPitch -= 360;
+            upAndDownLookAngle = Mathf.Clamp(pivotPitch, minimumPivot, maximumPivot);
         }
         // ELSE ROTATE REGULARLY IF ESCAPE MENU IS NOT OPEN
         else if (!EscapeMenuManager.instance.escapeMenu.gameObject.activeSelf)
         {
+            // MOUSE DELTA IS ALREADY "HOW FAR THE MOUSE MOVED THIS FRAME", SO WE DO NOT MULTIPLY BY DELTA TIME
+            // (DOING SO MADE THE CAMERA TURN SLOWER THE HIGHER THE FRAME RATE)
             // ROTATE LEFT AND RIGHT BASED ON HORIZONTAL MOVEMENT OF THE MOUSE
-            leftAndRightLookAngle += (PlayerInputManager.instance.cameraHorizontalInput * leftAndRightRotationSpeed) * Time.deltaTime;
+            leftAndRightLookAngle += (PlayerInputManager.instance.cameraHorizontalInput * leftAndRightRotationSpeed) / tunedFrameRate;
             // ROTATE UP AND DOWN BASED ON VERTICAL MOVEMENT OF THE MOUSE
-            upAndDownLookAngle -= (PlayerInputManager.instance.cameraVerticalInput * upAndDownRotationSpeed) * Time.deltaTime;
+            upAndDownLookAngle -= (PlayerInputManager.instance.cameraVerticalInput * upAndDownRotationSpeed) / tunedFrameRate;
+
+            // THE STICK OF A CONTROLLER IS A SPEED, SO THAT ONE WE DO MULTIPLY BY DELTA TIME. SMALL PUSHES TURN EXTRA SLOWLY, WHICH MAKES AIMING EASIER
+            Vector2 cameraStickInput = PlayerInputManager.instance.cameraStickInput * PlayerInputManager.instance.cameraStickInput.magnitude;
+            leftAndRightLookAngle += cameraStickInput.x * stickLeftAndRightRotationSpeed * Time.deltaTime;
+            upAndDownLookAngle -= cameraStickInput.y * stickUpAndDownRotationSpeed * Time.deltaTime;
+
             // CLAMP THE UP AND DOWN LOOK ANGLE BETWEEN A MIN AND MAX VALUE
             upAndDownLookAngle = Mathf.Clamp(upAndDownLookAngle, minimumPivot, maximumPivot);
 
@@ -168,9 +265,16 @@ public class PlayerCamera : MonoBehaviour
         {
             targetCameraZPosition = -cameraCollisionRadius;
         }
-        // WE APPLY OUR FINAL POSITION USING A LERP OVER A TIME OF 0.2F
-        cameraObjectPosition.z = Mathf.Lerp(cameraObject.transform.localPosition.z, targetCameraZPosition, 0.2f);
+        // WE APPLY OUR FINAL POSITION USING A LERP OF 0.2F PER FRAME (AT 60 FPS)
+        cameraObjectPosition.z = Mathf.Lerp(cameraObject.transform.localPosition.z, targetCameraZPosition, GetFrameRateIndependentLerpFactor(0.2f));
         cameraObject.transform.localPosition = cameraObjectPosition;
+    }
+
+    // A LERP FACTOR LIKE 0.2 MEANS "MOVE 20% OF THE WAY EACH FRAME", SO IT MOVES FASTER AT HIGHER FRAME RATES.
+    // THIS RETURNS THE FACTOR THAT COVERS THE SAME DISTANCE PER SECOND AS THE ORIGINAL VALUE DID AT 60 FPS.
+    private float GetFrameRateIndependentLerpFactor(float factorPerFrameAt60)
+    {
+        return 1 - Mathf.Pow(1 - Mathf.Clamp01(factorPerFrameAt60), Time.deltaTime * tunedFrameRate);
     }
 
     public void HandleLocatingLockOnTarget()

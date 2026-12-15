@@ -43,9 +43,16 @@ public enum CharacterGroup
 public enum WeaponModelSlot
 {
     RightHand,
-    LeftHand,
+    LeftHandWeaponSlot,
+    LeftHandShieldSlot
     // Right Hips
     // Left Hips
+}
+
+public enum WeaponModelType
+{
+    Weapon,
+    Shield
 }
 
 public enum WeaponType
@@ -83,4 +90,55 @@ public enum AttackType
     RunningAttack01,
     RollingAttack01,
     BackstepAttack01
+}
+
+public enum DamageIntensity
+{
+    Ping,
+    Light,
+    Medium,
+    Heavy,
+    Colossal
+}
+
+// WHICH SITUATION THE PLAYER IS IN, SO THE TUTORIAL MANAGER CAN SHOW THE MATCHING HINT
+public enum TutorialType
+{
+    Movement,
+    Melee,
+    LockOn,
+    Drawing,
+    Spell
+}
+
+// EVERYTHING THE PLAYER CAN CHANGE THE KEY OF (SEE Utility_Keybinds)
+public enum Keybind
+{
+    MoveForward,
+    MoveBack,
+    MoveLeft,
+    MoveRight,
+    LightAttack,
+    HeavyAttack,
+    HeavyAttackModifier,    // HELD TOGETHER WITH THE LIGHT ATTACK, IT MAKES A HEAVY ATTACK
+    Block,
+    Dodge,
+    Sprint,
+    Jump,
+    LockOn,
+    LockOnLeft,
+    LockOnRight,
+    Interact,
+    SwitchOffHandWeapon,
+    SwitchMainHandWeapon,
+    DrawRune,
+    Dance
+}
+
+// EVERY KEYBIND CAN HAVE ONE KEY IN EACH OF THESE. THE NAMES MUST MATCH THE "groups" OF THE BINDINGS IN PlayerControls
+public enum KeybindSlot
+{
+    Key,
+    Alternative,
+    Controller
 }

@@ -25,7 +25,8 @@ public class AICharacterSpawner : MonoBehaviour
         if (characterGameObject != null)
         {
             instantiatedGameObject = Instantiate(characterGameObject, transform.position, transform.rotation);
-            instantiatedGameObject.GetComponent<NetworkObject>().Spawn();
+            // "true" = DESTROY WITH SCENE, SO ENEMIES ARE REMOVED WHEN WE LOAD ANOTHER SCENE INSTEAD OF FOLLOWING THE PLAYERS INTO IT
+            instantiatedGameObject.GetComponent<NetworkObject>().Spawn(true);
             WorldAIManager.instance.AddCharacterToSpawnedCharactersList(instantiatedGameObject.GetComponent<AICharacterManager>());
         }
     }

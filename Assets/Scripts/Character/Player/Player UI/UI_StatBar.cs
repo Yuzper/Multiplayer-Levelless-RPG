@@ -6,8 +6,8 @@ using TMPro;
 
 public class UI_StatBar : MonoBehaviour
 {
-    private Slider slider;
-    private RectTransform rectTransform;
+    protected Slider slider;
+    protected RectTransform rectTransform;
 
     [Header("Bar Options")]
     [SerializeField] protected bool scaleBarLengthWithStats = true;
@@ -24,6 +24,11 @@ public class UI_StatBar : MonoBehaviour
         resourceAmountText = GetComponentInChildren<TMP_Text>(); // TODO this causes the boss name to say the health value
     }
 
+    protected virtual void Start()
+    {
+
+    }
+
     public virtual void SetStat(float newValue)
     {
         slider.value = newValue;
@@ -35,7 +40,9 @@ public class UI_StatBar : MonoBehaviour
     public virtual void SetMaxStat(int maxValue)
     {
         slider.maxValue = maxValue;
-        slider.value = maxValue;
+        // KEEP SHOWING THE CURRENT VALUE. FILLING THE BAR HERE MADE THE HUD SHOW FULL MANA AND STAMINA AFTER LOADING A SAVE,
+        // UNTIL THE VALUE CHANGED AGAIN (THE TEXT ALREADY SHOWED THE REAL VALUE). CODE THAT WANTS A FULL BAR SETS THE CURRENT VALUE TOO
+        slider.value = currentBarValue;
         maxBarValue = maxValue;
         // Set UI text for resource bar
         ChangeUIBarText();

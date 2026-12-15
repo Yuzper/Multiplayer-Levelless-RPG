@@ -29,12 +29,12 @@ public partial class @PlayerControls : IInputActionCollection2, IDisposable
             ""actions"": [
                 {
                     ""name"": ""Movement"",
-                    ""type"": ""PassThrough"",
+                    ""type"": ""Value"",
                     ""id"": ""18699c3e-1766-4d71-90d2-e86a0b01a0c3"",
                     ""expectedControlType"": ""Vector2"",
                     ""processors"": """",
                     ""interactions"": """",
-                    ""initialStateCheck"": false
+                    ""initialStateCheck"": true
                 }
             ],
             ""bindings"": [
@@ -55,7 +55,7 @@ public partial class @PlayerControls : IInputActionCollection2, IDisposable
                     ""path"": ""<Keyboard>/w"",
                     ""interactions"": """",
                     ""processors"": """",
-                    ""groups"": """",
+                    ""groups"": ""Key"",
                     ""action"": ""Movement"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": true
@@ -66,7 +66,7 @@ public partial class @PlayerControls : IInputActionCollection2, IDisposable
                     ""path"": ""<Keyboard>/s"",
                     ""interactions"": """",
                     ""processors"": """",
-                    ""groups"": """",
+                    ""groups"": ""Key"",
                     ""action"": ""Movement"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": true
@@ -77,7 +77,7 @@ public partial class @PlayerControls : IInputActionCollection2, IDisposable
                     ""path"": ""<Keyboard>/a"",
                     ""interactions"": """",
                     ""processors"": """",
-                    ""groups"": """",
+                    ""groups"": ""Key"",
                     ""action"": ""Movement"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": true
@@ -88,7 +88,106 @@ public partial class @PlayerControls : IInputActionCollection2, IDisposable
                     ""path"": ""<Keyboard>/d"",
                     ""interactions"": """",
                     ""processors"": """",
+                    ""groups"": ""Key"",
+                    ""action"": ""Movement"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""up"",
+                    ""id"": ""44c56f6a-9da4-59c7-9d25-170a38cbf7fb"",
+                    ""path"": """",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Alternative"",
+                    ""action"": ""Movement"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""down"",
+                    ""id"": ""e438718f-5819-546a-b217-55ed289339c2"",
+                    ""path"": """",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Alternative"",
+                    ""action"": ""Movement"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""left"",
+                    ""id"": ""416e3063-7c84-5c92-807f-0a4febe1f3af"",
+                    ""path"": """",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Alternative"",
+                    ""action"": ""Movement"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""right"",
+                    ""id"": ""e81f203d-7e99-5330-afd3-3d03006e887e"",
+                    ""path"": """",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Alternative"",
+                    ""action"": ""Movement"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""Controller"",
+                    ""id"": ""b3911084-fc88-51b8-b074-a0252ca7a042"",
+                    ""path"": ""2DVector(mode=2)"",
+                    ""interactions"": """",
+                    ""processors"": """",
                     ""groups"": """",
+                    ""action"": ""Movement"",
+                    ""isComposite"": true,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": ""up"",
+                    ""id"": ""fba44ea5-e474-5e90-9512-4b0f4945d9d8"",
+                    ""path"": ""<Gamepad>/leftStick/up"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Controller"",
+                    ""action"": ""Movement"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""down"",
+                    ""id"": ""68650d7b-d9ab-52b5-8b7b-fa5a1de33b2b"",
+                    ""path"": ""<Gamepad>/leftStick/down"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Controller"",
+                    ""action"": ""Movement"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""left"",
+                    ""id"": ""6b3cd034-fb25-5e50-911e-63d66d0af8d0"",
+                    ""path"": ""<Gamepad>/leftStick/left"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Controller"",
+                    ""action"": ""Movement"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""right"",
+                    ""id"": ""2bcb1ef1-2d3c-5d74-b127-a1715ca83e61"",
+                    ""path"": ""<Gamepad>/leftStick/right"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Controller"",
                     ""action"": ""Movement"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": true
@@ -120,6 +219,17 @@ public partial class @PlayerControls : IInputActionCollection2, IDisposable
                     ""action"": ""Movement"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""af43475c-3312-576e-ad6b-55905412e676"",
+                    ""path"": ""<Gamepad>/rightStick"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Movement"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
                 }
             ]
         },
@@ -133,7 +243,7 @@ public partial class @PlayerControls : IInputActionCollection2, IDisposable
                     ""id"": ""2abd7fb1-c495-40e6-81ae-e3888c195d83"",
                     ""expectedControlType"": ""Button"",
                     ""processors"": """",
-                    ""interactions"": """",
+                    ""interactions"": ""Tap(duration=0.25)"",
                     ""initialStateCheck"": false
                 },
                 {
@@ -149,6 +259,15 @@ public partial class @PlayerControls : IInputActionCollection2, IDisposable
                     ""name"": ""MainHandAttack"",
                     ""type"": ""Button"",
                     ""id"": ""1d1fcb02-11c1-4437-96bf-d5f201c469c9"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false
+                },
+                {
+                    ""name"": ""OffHandAction"",
+                    ""type"": ""Button"",
+                    ""id"": ""0e797bd3-2a40-4efe-bc83-a3fa4315ccd2"",
                     ""expectedControlType"": ""Button"",
                     ""processors"": """",
                     ""interactions"": """",
@@ -322,7 +441,16 @@ public partial class @PlayerControls : IInputActionCollection2, IDisposable
                     ""id"": ""0a028209-5e9f-4ab1-8d91-314eb0944878"",
                     ""expectedControlType"": ""Button"",
                     ""processors"": """",
-                    ""interactions"": ""Hold"",
+                    ""interactions"": ""Hold(duration=0.25)"",
+                    ""initialStateCheck"": false
+                },
+                {
+                    ""name"": ""Interact"",
+                    ""type"": ""Button"",
+                    ""id"": ""5f542d25-d5f9-4dc4-909c-6cc58b508059"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
                     ""initialStateCheck"": false
                 }
             ],
@@ -333,7 +461,7 @@ public partial class @PlayerControls : IInputActionCollection2, IDisposable
                     ""path"": ""<Keyboard>/leftShift"",
                     ""interactions"": """",
                     ""processors"": """",
-                    ""groups"": """",
+                    ""groups"": ""Key"",
                     ""action"": ""Dodge"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
@@ -344,7 +472,7 @@ public partial class @PlayerControls : IInputActionCollection2, IDisposable
                     ""path"": ""<Keyboard>/space"",
                     ""interactions"": """",
                     ""processors"": """",
-                    ""groups"": """",
+                    ""groups"": ""Key"",
                     ""action"": ""Jump"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
@@ -355,7 +483,7 @@ public partial class @PlayerControls : IInputActionCollection2, IDisposable
                     ""path"": ""<Keyboard>/z"",
                     ""interactions"": """",
                     ""processors"": """",
-                    ""groups"": """",
+                    ""groups"": ""Key"",
                     ""action"": ""Dance"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
@@ -366,7 +494,7 @@ public partial class @PlayerControls : IInputActionCollection2, IDisposable
                     ""path"": ""<Keyboard>/1"",
                     ""interactions"": """",
                     ""processors"": """",
-                    ""groups"": """",
+                    ""groups"": ""Key"",
                     ""action"": ""ActionNumber1"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
@@ -377,7 +505,7 @@ public partial class @PlayerControls : IInputActionCollection2, IDisposable
                     ""path"": ""<Keyboard>/2"",
                     ""interactions"": """",
                     ""processors"": """",
-                    ""groups"": """",
+                    ""groups"": ""Key"",
                     ""action"": ""ActionNumber2"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
@@ -399,7 +527,7 @@ public partial class @PlayerControls : IInputActionCollection2, IDisposable
                     ""path"": ""<Keyboard>/tab"",
                     ""interactions"": """",
                     ""processors"": """",
-                    ""groups"": """",
+                    ""groups"": ""Alternative"",
                     ""action"": ""Lock On"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
@@ -410,7 +538,7 @@ public partial class @PlayerControls : IInputActionCollection2, IDisposable
                     ""path"": ""<Mouse>/leftButton"",
                     ""interactions"": """",
                     ""processors"": """",
-                    ""groups"": """",
+                    ""groups"": ""Key"",
                     ""action"": ""MainHandAttack"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
@@ -421,7 +549,7 @@ public partial class @PlayerControls : IInputActionCollection2, IDisposable
                     ""path"": ""<Mouse>/rightButton"",
                     ""interactions"": """",
                     ""processors"": """",
-                    ""groups"": """",
+                    ""groups"": ""Key"",
                     ""action"": ""MainHandChargeAttack"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
@@ -443,7 +571,7 @@ public partial class @PlayerControls : IInputActionCollection2, IDisposable
                     ""path"": ""<Keyboard>/comma"",
                     ""interactions"": """",
                     ""processors"": """",
-                    ""groups"": """",
+                    ""groups"": ""Key"",
                     ""action"": ""Seek Left Lock On Target"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
@@ -454,7 +582,7 @@ public partial class @PlayerControls : IInputActionCollection2, IDisposable
                     ""path"": ""<Keyboard>/period"",
                     ""interactions"": """",
                     ""processors"": """",
-                    ""groups"": """",
+                    ""groups"": ""Key"",
                     ""action"": ""Seek Right Lock On Target"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
@@ -531,7 +659,7 @@ public partial class @PlayerControls : IInputActionCollection2, IDisposable
                     ""path"": ""<Mouse>/rightButton"",
                     ""interactions"": """",
                     ""processors"": """",
-                    ""groups"": """",
+                    ""groups"": ""Key"",
                     ""action"": ""MainHandHeavyAttack"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
@@ -542,7 +670,7 @@ public partial class @PlayerControls : IInputActionCollection2, IDisposable
                     ""path"": ""<Gamepad>/buttonEast"",
                     ""interactions"": """",
                     ""processors"": """",
-                    ""groups"": """",
+                    ""groups"": ""Controller"",
                     ""action"": ""Sprint"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
@@ -550,10 +678,10 @@ public partial class @PlayerControls : IInputActionCollection2, IDisposable
                 {
                     ""name"": """",
                     ""id"": ""16aeec2e-f289-418f-867e-1460de1119a4"",
-                    ""path"": ""<Keyboard>/ctrl"",
+                    ""path"": ""<Keyboard>/leftShift"",
                     ""interactions"": """",
                     ""processors"": """",
-                    ""groups"": """",
+                    ""groups"": ""Key"",
                     ""action"": ""Sprint"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
@@ -564,7 +692,7 @@ public partial class @PlayerControls : IInputActionCollection2, IDisposable
                     ""path"": ""<Mouse>/leftButton"",
                     ""interactions"": """",
                     ""processors"": """",
-                    ""groups"": """",
+                    ""groups"": ""Key"",
                     ""action"": ""Que MainHandAttack"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
@@ -575,8 +703,602 @@ public partial class @PlayerControls : IInputActionCollection2, IDisposable
                     ""path"": ""<Mouse>/rightButton"",
                     ""interactions"": """",
                     ""processors"": """",
+                    ""groups"": ""Key"",
+                    ""action"": ""Que MainHandHeavyAttack"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""08118a84-0806-4f6d-832b-d84b2f8e4873"",
+                    ""path"": ""<Keyboard>/e"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Key"",
+                    ""action"": ""Interact"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""988ed1da-cc51-4f14-a5d1-77bb140ad8a5"",
+                    ""path"": ""<Keyboard>/b"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Alternative"",
+                    ""action"": ""OffHandAction"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""845c5706-54cb-4ea0-9b6b-29873211d05e"",
+                    ""path"": ""<Mouse>/middleButton"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Key"",
+                    ""action"": ""Lock On"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""84a73948-afe1-4527-8c69-7a24b65d7071"",
+                    ""path"": ""<Mouse>/rightButton"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Key"",
+                    ""action"": ""OffHandAction"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": ""Button With One Modifier"",
+                    ""id"": ""6476cc51-e6f1-4a83-b4ad-2d5dc4da7d18"",
+                    ""path"": ""ButtonWithOneModifier"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""MainHandHeavyAttack"",
+                    ""isComposite"": true,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": ""modifier"",
+                    ""id"": ""71c2d124-754b-4e1c-982b-73192953454e"",
+                    ""path"": ""<Keyboard>/ctrl"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Key"",
+                    ""action"": ""MainHandHeavyAttack"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""button"",
+                    ""id"": ""09709b28-160b-42be-b249-ffa4ac704d36"",
+                    ""path"": ""<Mouse>/leftButton"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Key"",
+                    ""action"": ""MainHandHeavyAttack"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""modifier"",
+                    ""id"": ""fff10d0a-13bd-5787-9634-cb9951c6b59a"",
+                    ""path"": """",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Alternative"",
+                    ""action"": ""MainHandHeavyAttack"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""modifier"",
+                    ""id"": ""371c9027-0e7c-5c2d-8eb2-91c996e91e8b"",
+                    ""path"": """",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Controller"",
+                    ""action"": ""MainHandHeavyAttack"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""button"",
+                    ""id"": ""af626fae-9f3b-5e30-91d0-7ea3fab445f1"",
+                    ""path"": """",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Alternative"",
+                    ""action"": ""MainHandHeavyAttack"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""button"",
+                    ""id"": ""6896729c-6acd-5404-8860-fd58cf2cc267"",
+                    ""path"": ""<Gamepad>/rightShoulder"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Controller"",
+                    ""action"": ""MainHandHeavyAttack"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""Button With One Modifier"",
+                    ""id"": ""b8450cce-758f-4e1b-a547-b18655506463"",
+                    ""path"": ""ButtonWithOneModifier"",
+                    ""interactions"": """",
+                    ""processors"": """",
                     ""groups"": """",
                     ""action"": ""Que MainHandHeavyAttack"",
+                    ""isComposite"": true,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": ""modifier"",
+                    ""id"": ""a9aec243-79a4-4a85-83ba-70c3fbd9f46f"",
+                    ""path"": ""<Keyboard>/ctrl"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Key"",
+                    ""action"": ""Que MainHandHeavyAttack"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""button"",
+                    ""id"": ""7853a89b-3533-417b-b174-177f016422db"",
+                    ""path"": ""<Mouse>/leftButton"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Key"",
+                    ""action"": ""Que MainHandHeavyAttack"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""modifier"",
+                    ""id"": ""f97a95f7-2681-5b5c-8dbf-6dfaeecb87e7"",
+                    ""path"": """",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Alternative"",
+                    ""action"": ""Que MainHandHeavyAttack"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""modifier"",
+                    ""id"": ""a2ab032c-4f0e-5310-a393-d0084c76dd0d"",
+                    ""path"": """",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Controller"",
+                    ""action"": ""Que MainHandHeavyAttack"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""button"",
+                    ""id"": ""a59ba870-2418-5cbe-b6ca-710e4b18324c"",
+                    ""path"": """",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Alternative"",
+                    ""action"": ""Que MainHandHeavyAttack"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""button"",
+                    ""id"": ""3dc94c55-2d20-52ce-802a-d42a0b3539f5"",
+                    ""path"": ""<Gamepad>/rightShoulder"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Controller"",
+                    ""action"": ""Que MainHandHeavyAttack"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""Button With One Modifier"",
+                    ""id"": ""2481499f-1d29-41f7-adac-a0e29dbea4a5"",
+                    ""path"": ""ButtonWithOneModifier"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""MainHandChargeAttack"",
+                    ""isComposite"": true,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": ""modifier"",
+                    ""id"": ""986e908b-0661-47ad-ad2f-0dbe9e2383e7"",
+                    ""path"": ""<Keyboard>/ctrl"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Key"",
+                    ""action"": ""MainHandChargeAttack"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""button"",
+                    ""id"": ""1758c939-935c-46a7-baf5-09bf9c250fac"",
+                    ""path"": ""<Mouse>/leftButton"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Key"",
+                    ""action"": ""MainHandChargeAttack"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""modifier"",
+                    ""id"": ""d85d68a7-97ca-5ea1-837f-f5774dbbfee0"",
+                    ""path"": """",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Alternative"",
+                    ""action"": ""MainHandChargeAttack"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""modifier"",
+                    ""id"": ""0aff55cb-9d42-5b35-9dbf-7ee003ff8b95"",
+                    ""path"": """",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Controller"",
+                    ""action"": ""MainHandChargeAttack"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""button"",
+                    ""id"": ""b24cf21a-7331-5029-85f1-99e7d3da425c"",
+                    ""path"": """",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Alternative"",
+                    ""action"": ""MainHandChargeAttack"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""button"",
+                    ""id"": ""c3fa4520-d71a-52a8-aeb5-bd3b716e0747"",
+                    ""path"": ""<Gamepad>/rightShoulder"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Controller"",
+                    ""action"": ""MainHandChargeAttack"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""43715c90-1020-5e6a-af0e-d0335697809d"",
+                    ""path"": """",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Alternative"",
+                    ""action"": ""Dodge"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""84c7e568-03cb-5e1c-84d1-9da97268d431"",
+                    ""path"": ""<Gamepad>/buttonEast"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Controller"",
+                    ""action"": ""Dodge"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""a3773be2-4c3e-5807-bd41-88734eb25772"",
+                    ""path"": """",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Alternative"",
+                    ""action"": ""Jump"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""e259ca98-5b26-5b91-9e4b-fc0f9faf230f"",
+                    ""path"": ""<Gamepad>/buttonSouth"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Controller"",
+                    ""action"": ""Jump"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""9f6a148f-8b8a-550e-9eec-7f58c4011cce"",
+                    ""path"": """",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Alternative"",
+                    ""action"": ""MainHandAttack"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""8a1d9146-35eb-5e44-8843-d058b0f3ed50"",
+                    ""path"": ""<Gamepad>/rightShoulder"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Controller"",
+                    ""action"": ""MainHandAttack"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""8b453bcf-c5f0-588c-8ccf-3b9ab626fcec"",
+                    ""path"": ""<Gamepad>/leftShoulder"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Controller"",
+                    ""action"": ""OffHandAction"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""dcb94e4e-045d-5927-88b6-29fe81bbcfbc"",
+                    ""path"": """",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Alternative"",
+                    ""action"": ""Que MainHandAttack"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""a878bf00-e9bd-5edb-8d94-4a0f5c89963f"",
+                    ""path"": ""<Gamepad>/rightShoulder"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Controller"",
+                    ""action"": ""Que MainHandAttack"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""2f56e2f6-a46e-5895-af9b-05c348335297"",
+                    ""path"": """",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Alternative"",
+                    ""action"": ""MainHandHeavyAttack"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""8938e8e2-dfb9-553e-b3d6-8accc22df343"",
+                    ""path"": ""<Gamepad>/rightTrigger"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Controller"",
+                    ""action"": ""MainHandHeavyAttack"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""29b0c5b2-de9d-5420-a5c7-7c73b06bd744"",
+                    ""path"": """",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Alternative"",
+                    ""action"": ""Que MainHandHeavyAttack"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""548a420f-5f77-5329-a03d-73efeec3dd84"",
+                    ""path"": ""<Gamepad>/rightTrigger"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Controller"",
+                    ""action"": ""Que MainHandHeavyAttack"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""3c06ef8b-6882-5467-a43a-75ea346efd17"",
+                    ""path"": """",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Alternative"",
+                    ""action"": ""MainHandChargeAttack"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""e8d91014-5f20-53a8-96eb-9bdb34d197fa"",
+                    ""path"": ""<Gamepad>/rightTrigger"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Controller"",
+                    ""action"": ""MainHandChargeAttack"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""d7a715de-f265-5bcc-b48b-f991bd43a758"",
+                    ""path"": """",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Alternative"",
+                    ""action"": ""Dance"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""889fdf9e-cd5b-5216-af87-298c62d01417"",
+                    ""path"": ""<Gamepad>/dpad/up"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Controller"",
+                    ""action"": ""Dance"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""48c3ca3b-5037-583a-b2e1-d779f531ffa5"",
+                    ""path"": """",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Alternative"",
+                    ""action"": ""ActionNumber1"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""903d57a4-cace-5845-9a7b-2be95262c6ee"",
+                    ""path"": ""<Gamepad>/dpad/left"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Controller"",
+                    ""action"": ""ActionNumber1"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""02fe6770-939d-52c9-8592-a2bdff97de49"",
+                    ""path"": """",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Alternative"",
+                    ""action"": ""ActionNumber2"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""ebbc346e-a732-5547-9153-b2cbd6ad6be5"",
+                    ""path"": ""<Gamepad>/dpad/right"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Controller"",
+                    ""action"": ""ActionNumber2"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""50250a5a-3d3a-5960-a4f0-8391a4314387"",
+                    ""path"": ""<Gamepad>/rightStickPress"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Controller"",
+                    ""action"": ""Lock On"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""02fe725e-d16d-5e1e-95af-2bd5421a5ec5"",
+                    ""path"": """",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Alternative"",
+                    ""action"": ""Seek Left Lock On Target"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""a5c4bf95-8671-5713-9233-25ba45357a02"",
+                    ""path"": ""<Gamepad>/rightStick/left"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Controller"",
+                    ""action"": ""Seek Left Lock On Target"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""f11d170f-95e2-5994-aebf-344ba9d6a2a7"",
+                    ""path"": """",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Alternative"",
+                    ""action"": ""Seek Right Lock On Target"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""85348b98-9e32-592b-b275-559b5e235958"",
+                    ""path"": ""<Gamepad>/rightStick/right"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Controller"",
+                    ""action"": ""Seek Right Lock On Target"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""9dc5a082-8b35-565a-b701-d398eae93ebd"",
+                    ""path"": """",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Alternative"",
+                    ""action"": ""Sprint"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""15b6f68a-6ffa-5e9b-bc4d-c622b8b5cfea"",
+                    ""path"": """",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Alternative"",
+                    ""action"": ""Interact"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""414cd76e-167e-574c-a036-194d5daeea50"",
+                    ""path"": ""<Gamepad>/buttonNorth"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Controller"",
+                    ""action"": ""Interact"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 }
@@ -627,6 +1349,28 @@ public partial class @PlayerControls : IInputActionCollection2, IDisposable
                     ""action"": ""EscapeMenu"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""81faf223-e399-5682-a10e-c666f3e7e107"",
+                    ""path"": ""<Gamepad>/start"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""EscapeMenu"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""9b8446fe-8e3f-519e-bfda-7c88fd0a620f"",
+                    ""path"": ""<Gamepad>/buttonWest"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""X"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
                 }
             ]
         },
@@ -644,18 +1388,9 @@ public partial class @PlayerControls : IInputActionCollection2, IDisposable
                     ""initialStateCheck"": false
                 },
                 {
-                    ""name"": ""UseSpell"",
+                    ""name"": ""SpellDraw"",
                     ""type"": ""Button"",
                     ""id"": ""be7a8766-8f7f-4d20-8290-dde08a63207b"",
-                    ""expectedControlType"": ""Button"",
-                    ""processors"": """",
-                    ""interactions"": """",
-                    ""initialStateCheck"": false
-                },
-                {
-                    ""name"": ""UseSpellHold"",
-                    ""type"": ""Button"",
-                    ""id"": ""0ed1009e-4f6d-4f84-96a7-84ac372a33eb"",
                     ""expectedControlType"": ""Button"",
                     ""processors"": """",
                     ""interactions"": """",
@@ -677,22 +1412,22 @@ public partial class @PlayerControls : IInputActionCollection2, IDisposable
                 {
                     ""name"": """",
                     ""id"": ""51ebd37b-d423-45a2-9600-a4056790ccd4"",
-                    ""path"": ""<Keyboard>/t"",
+                    ""path"": ""<Mouse>/rightButton"",
                     ""interactions"": """",
                     ""processors"": """",
-                    ""groups"": """",
-                    ""action"": ""UseSpell"",
+                    ""groups"": ""Key"",
+                    ""action"": ""SpellDraw"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 },
                 {
                     ""name"": """",
-                    ""id"": ""0c3495cc-dccf-4157-aa67-141352cec1ba"",
-                    ""path"": ""<Keyboard>/t"",
+                    ""id"": ""7709757b-1827-5b54-aee2-b62586e18d14"",
+                    ""path"": """",
                     ""interactions"": """",
                     ""processors"": """",
-                    ""groups"": """",
-                    ""action"": ""UseSpellHold"",
+                    ""groups"": ""Alternative"",
+                    ""action"": ""SpellDraw"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 }
@@ -712,6 +1447,7 @@ public partial class @PlayerControls : IInputActionCollection2, IDisposable
         m_PlayerActions_Dodge = m_PlayerActions.FindAction("Dodge", throwIfNotFound: true);
         m_PlayerActions_Jump = m_PlayerActions.FindAction("Jump", throwIfNotFound: true);
         m_PlayerActions_MainHandAttack = m_PlayerActions.FindAction("MainHandAttack", throwIfNotFound: true);
+        m_PlayerActions_OffHandAction = m_PlayerActions.FindAction("OffHandAction", throwIfNotFound: true);
         m_PlayerActions_QueMainHandAttack = m_PlayerActions.FindAction("Que MainHandAttack", throwIfNotFound: true);
         m_PlayerActions_MainHandHeavyAttack = m_PlayerActions.FindAction("MainHandHeavyAttack", throwIfNotFound: true);
         m_PlayerActions_QueMainHandHeavyAttack = m_PlayerActions.FindAction("Que MainHandHeavyAttack", throwIfNotFound: true);
@@ -731,6 +1467,7 @@ public partial class @PlayerControls : IInputActionCollection2, IDisposable
         m_PlayerActions_SeekLeftLockOnTarget = m_PlayerActions.FindAction("Seek Left Lock On Target", throwIfNotFound: true);
         m_PlayerActions_SeekRightLockOnTarget = m_PlayerActions.FindAction("Seek Right Lock On Target", throwIfNotFound: true);
         m_PlayerActions_Sprint = m_PlayerActions.FindAction("Sprint", throwIfNotFound: true);
+        m_PlayerActions_Interact = m_PlayerActions.FindAction("Interact", throwIfNotFound: true);
         // UI
         m_UI = asset.FindActionMap("UI", throwIfNotFound: true);
         m_UI_X = m_UI.FindAction("X", throwIfNotFound: true);
@@ -738,8 +1475,7 @@ public partial class @PlayerControls : IInputActionCollection2, IDisposable
         // Player Spellcasting
         m_PlayerSpellcasting = asset.FindActionMap("Player Spellcasting", throwIfNotFound: true);
         m_PlayerSpellcasting_SpellMode = m_PlayerSpellcasting.FindAction("SpellMode", throwIfNotFound: true);
-        m_PlayerSpellcasting_UseSpell = m_PlayerSpellcasting.FindAction("UseSpell", throwIfNotFound: true);
-        m_PlayerSpellcasting_UseSpellHold = m_PlayerSpellcasting.FindAction("UseSpellHold", throwIfNotFound: true);
+        m_PlayerSpellcasting_SpellDraw = m_PlayerSpellcasting.FindAction("SpellDraw", throwIfNotFound: true);
     }
 
     public void Dispose()
@@ -868,6 +1604,7 @@ public partial class @PlayerControls : IInputActionCollection2, IDisposable
     private readonly InputAction m_PlayerActions_Dodge;
     private readonly InputAction m_PlayerActions_Jump;
     private readonly InputAction m_PlayerActions_MainHandAttack;
+    private readonly InputAction m_PlayerActions_OffHandAction;
     private readonly InputAction m_PlayerActions_QueMainHandAttack;
     private readonly InputAction m_PlayerActions_MainHandHeavyAttack;
     private readonly InputAction m_PlayerActions_QueMainHandHeavyAttack;
@@ -887,6 +1624,7 @@ public partial class @PlayerControls : IInputActionCollection2, IDisposable
     private readonly InputAction m_PlayerActions_SeekLeftLockOnTarget;
     private readonly InputAction m_PlayerActions_SeekRightLockOnTarget;
     private readonly InputAction m_PlayerActions_Sprint;
+    private readonly InputAction m_PlayerActions_Interact;
     public struct PlayerActionsActions
     {
         private @PlayerControls m_Wrapper;
@@ -894,6 +1632,7 @@ public partial class @PlayerControls : IInputActionCollection2, IDisposable
         public InputAction @Dodge => m_Wrapper.m_PlayerActions_Dodge;
         public InputAction @Jump => m_Wrapper.m_PlayerActions_Jump;
         public InputAction @MainHandAttack => m_Wrapper.m_PlayerActions_MainHandAttack;
+        public InputAction @OffHandAction => m_Wrapper.m_PlayerActions_OffHandAction;
         public InputAction @QueMainHandAttack => m_Wrapper.m_PlayerActions_QueMainHandAttack;
         public InputAction @MainHandHeavyAttack => m_Wrapper.m_PlayerActions_MainHandHeavyAttack;
         public InputAction @QueMainHandHeavyAttack => m_Wrapper.m_PlayerActions_QueMainHandHeavyAttack;
@@ -913,6 +1652,7 @@ public partial class @PlayerControls : IInputActionCollection2, IDisposable
         public InputAction @SeekLeftLockOnTarget => m_Wrapper.m_PlayerActions_SeekLeftLockOnTarget;
         public InputAction @SeekRightLockOnTarget => m_Wrapper.m_PlayerActions_SeekRightLockOnTarget;
         public InputAction @Sprint => m_Wrapper.m_PlayerActions_Sprint;
+        public InputAction @Interact => m_Wrapper.m_PlayerActions_Interact;
         public InputActionMap Get() { return m_Wrapper.m_PlayerActions; }
         public void Enable() { Get().Enable(); }
         public void Disable() { Get().Disable(); }
@@ -931,6 +1671,9 @@ public partial class @PlayerControls : IInputActionCollection2, IDisposable
                 @MainHandAttack.started -= m_Wrapper.m_PlayerActionsActionsCallbackInterface.OnMainHandAttack;
                 @MainHandAttack.performed -= m_Wrapper.m_PlayerActionsActionsCallbackInterface.OnMainHandAttack;
                 @MainHandAttack.canceled -= m_Wrapper.m_PlayerActionsActionsCallbackInterface.OnMainHandAttack;
+                @OffHandAction.started -= m_Wrapper.m_PlayerActionsActionsCallbackInterface.OnOffHandAction;
+                @OffHandAction.performed -= m_Wrapper.m_PlayerActionsActionsCallbackInterface.OnOffHandAction;
+                @OffHandAction.canceled -= m_Wrapper.m_PlayerActionsActionsCallbackInterface.OnOffHandAction;
                 @QueMainHandAttack.started -= m_Wrapper.m_PlayerActionsActionsCallbackInterface.OnQueMainHandAttack;
                 @QueMainHandAttack.performed -= m_Wrapper.m_PlayerActionsActionsCallbackInterface.OnQueMainHandAttack;
                 @QueMainHandAttack.canceled -= m_Wrapper.m_PlayerActionsActionsCallbackInterface.OnQueMainHandAttack;
@@ -988,6 +1731,9 @@ public partial class @PlayerControls : IInputActionCollection2, IDisposable
                 @Sprint.started -= m_Wrapper.m_PlayerActionsActionsCallbackInterface.OnSprint;
                 @Sprint.performed -= m_Wrapper.m_PlayerActionsActionsCallbackInterface.OnSprint;
                 @Sprint.canceled -= m_Wrapper.m_PlayerActionsActionsCallbackInterface.OnSprint;
+                @Interact.started -= m_Wrapper.m_PlayerActionsActionsCallbackInterface.OnInteract;
+                @Interact.performed -= m_Wrapper.m_PlayerActionsActionsCallbackInterface.OnInteract;
+                @Interact.canceled -= m_Wrapper.m_PlayerActionsActionsCallbackInterface.OnInteract;
             }
             m_Wrapper.m_PlayerActionsActionsCallbackInterface = instance;
             if (instance != null)
@@ -1001,6 +1747,9 @@ public partial class @PlayerControls : IInputActionCollection2, IDisposable
                 @MainHandAttack.started += instance.OnMainHandAttack;
                 @MainHandAttack.performed += instance.OnMainHandAttack;
                 @MainHandAttack.canceled += instance.OnMainHandAttack;
+                @OffHandAction.started += instance.OnOffHandAction;
+                @OffHandAction.performed += instance.OnOffHandAction;
+                @OffHandAction.canceled += instance.OnOffHandAction;
                 @QueMainHandAttack.started += instance.OnQueMainHandAttack;
                 @QueMainHandAttack.performed += instance.OnQueMainHandAttack;
                 @QueMainHandAttack.canceled += instance.OnQueMainHandAttack;
@@ -1058,6 +1807,9 @@ public partial class @PlayerControls : IInputActionCollection2, IDisposable
                 @Sprint.started += instance.OnSprint;
                 @Sprint.performed += instance.OnSprint;
                 @Sprint.canceled += instance.OnSprint;
+                @Interact.started += instance.OnInteract;
+                @Interact.performed += instance.OnInteract;
+                @Interact.canceled += instance.OnInteract;
             }
         }
     }
@@ -1108,15 +1860,13 @@ public partial class @PlayerControls : IInputActionCollection2, IDisposable
     private readonly InputActionMap m_PlayerSpellcasting;
     private IPlayerSpellcastingActions m_PlayerSpellcastingActionsCallbackInterface;
     private readonly InputAction m_PlayerSpellcasting_SpellMode;
-    private readonly InputAction m_PlayerSpellcasting_UseSpell;
-    private readonly InputAction m_PlayerSpellcasting_UseSpellHold;
+    private readonly InputAction m_PlayerSpellcasting_SpellDraw;
     public struct PlayerSpellcastingActions
     {
         private @PlayerControls m_Wrapper;
         public PlayerSpellcastingActions(@PlayerControls wrapper) { m_Wrapper = wrapper; }
         public InputAction @SpellMode => m_Wrapper.m_PlayerSpellcasting_SpellMode;
-        public InputAction @UseSpell => m_Wrapper.m_PlayerSpellcasting_UseSpell;
-        public InputAction @UseSpellHold => m_Wrapper.m_PlayerSpellcasting_UseSpellHold;
+        public InputAction @SpellDraw => m_Wrapper.m_PlayerSpellcasting_SpellDraw;
         public InputActionMap Get() { return m_Wrapper.m_PlayerSpellcasting; }
         public void Enable() { Get().Enable(); }
         public void Disable() { Get().Disable(); }
@@ -1129,12 +1879,9 @@ public partial class @PlayerControls : IInputActionCollection2, IDisposable
                 @SpellMode.started -= m_Wrapper.m_PlayerSpellcastingActionsCallbackInterface.OnSpellMode;
                 @SpellMode.performed -= m_Wrapper.m_PlayerSpellcastingActionsCallbackInterface.OnSpellMode;
                 @SpellMode.canceled -= m_Wrapper.m_PlayerSpellcastingActionsCallbackInterface.OnSpellMode;
-                @UseSpell.started -= m_Wrapper.m_PlayerSpellcastingActionsCallbackInterface.OnUseSpell;
-                @UseSpell.performed -= m_Wrapper.m_PlayerSpellcastingActionsCallbackInterface.OnUseSpell;
-                @UseSpell.canceled -= m_Wrapper.m_PlayerSpellcastingActionsCallbackInterface.OnUseSpell;
-                @UseSpellHold.started -= m_Wrapper.m_PlayerSpellcastingActionsCallbackInterface.OnUseSpellHold;
-                @UseSpellHold.performed -= m_Wrapper.m_PlayerSpellcastingActionsCallbackInterface.OnUseSpellHold;
-                @UseSpellHold.canceled -= m_Wrapper.m_PlayerSpellcastingActionsCallbackInterface.OnUseSpellHold;
+                @SpellDraw.started -= m_Wrapper.m_PlayerSpellcastingActionsCallbackInterface.OnSpellDraw;
+                @SpellDraw.performed -= m_Wrapper.m_PlayerSpellcastingActionsCallbackInterface.OnSpellDraw;
+                @SpellDraw.canceled -= m_Wrapper.m_PlayerSpellcastingActionsCallbackInterface.OnSpellDraw;
             }
             m_Wrapper.m_PlayerSpellcastingActionsCallbackInterface = instance;
             if (instance != null)
@@ -1142,12 +1889,9 @@ public partial class @PlayerControls : IInputActionCollection2, IDisposable
                 @SpellMode.started += instance.OnSpellMode;
                 @SpellMode.performed += instance.OnSpellMode;
                 @SpellMode.canceled += instance.OnSpellMode;
-                @UseSpell.started += instance.OnUseSpell;
-                @UseSpell.performed += instance.OnUseSpell;
-                @UseSpell.canceled += instance.OnUseSpell;
-                @UseSpellHold.started += instance.OnUseSpellHold;
-                @UseSpellHold.performed += instance.OnUseSpellHold;
-                @UseSpellHold.canceled += instance.OnUseSpellHold;
+                @SpellDraw.started += instance.OnSpellDraw;
+                @SpellDraw.performed += instance.OnSpellDraw;
+                @SpellDraw.canceled += instance.OnSpellDraw;
             }
         }
     }
@@ -1165,6 +1909,7 @@ public partial class @PlayerControls : IInputActionCollection2, IDisposable
         void OnDodge(InputAction.CallbackContext context);
         void OnJump(InputAction.CallbackContext context);
         void OnMainHandAttack(InputAction.CallbackContext context);
+        void OnOffHandAction(InputAction.CallbackContext context);
         void OnQueMainHandAttack(InputAction.CallbackContext context);
         void OnMainHandHeavyAttack(InputAction.CallbackContext context);
         void OnQueMainHandHeavyAttack(InputAction.CallbackContext context);
@@ -1184,6 +1929,7 @@ public partial class @PlayerControls : IInputActionCollection2, IDisposable
         void OnSeekLeftLockOnTarget(InputAction.CallbackContext context);
         void OnSeekRightLockOnTarget(InputAction.CallbackContext context);
         void OnSprint(InputAction.CallbackContext context);
+        void OnInteract(InputAction.CallbackContext context);
     }
     public interface IUIActions
     {
@@ -1193,7 +1939,6 @@ public partial class @PlayerControls : IInputActionCollection2, IDisposable
     public interface IPlayerSpellcastingActions
     {
         void OnSpellMode(InputAction.CallbackContext context);
-        void OnUseSpell(InputAction.CallbackContext context);
-        void OnUseSpellHold(InputAction.CallbackContext context);
+        void OnSpellDraw(InputAction.CallbackContext context);
     }
 }

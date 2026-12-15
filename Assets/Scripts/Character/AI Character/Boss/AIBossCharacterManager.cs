@@ -26,6 +26,8 @@ public class AIBossCharacterManager : AICharacterManager
     [Header("States")]
     [SerializeField] BossSleepState sleepState;
 
+    private UI_Boss_HP_Bar bossHPBar; // THE HP BAR CREATED FOR THIS BOSS, SO IT CAN BE REMOVED IF THE BOSS IS DESPAWNED MID FIGHT
+
     //  WHEN THIS A.I IS SPAWNED, CHECK OUR SAVE FILE (DICTIONARY)
     //  IF THE SAVE FILE DOES NOT CONTAIN A BOSS MONSTER WITH THIS I.D ADD IT
     //  IF IT IS PRESENT, CHECK IF THE BOSS HAS BEEN DEFEATED
@@ -76,18 +78,14 @@ public class AIBossCharacterManager : AICharacterManager
                     aiCharacterNetworkManager.isActive.Value = false;
                 }
 
-                // boss has been awakend (was used to enable disable fog walls)
-                if (hasBeenAwakended.Value)
-                {
-
-                    aiCharacterNetworkManager.isActive.Value = false;
-                }
+                // A boss that was awakened but NOT defeated stays active, so the player can fight it again
+                // (it used to be disabled here, so the boss vanished after you died to it and reloaded)
             }
         }
 
         if (!hasBeenAwakended.Value)
         {
-            characterAnimatorManager.PlayerTargetActionAnimation(sleepAnimation, true);
+            animator.Play(sleepAnimation);
         }
     }
     
@@ -96,6 +94,17 @@ public class AIBossCharacterManager : AICharacterManager
         base.OnNetworkDespawn();
 
         bossFightIsActive.OnValueChanged -= OnBossFightIsActiveChanged;
+
+        // IF THE BOSS IS DESPAWNED MID FIGHT (E.G. ENEMIES ARE RESET AFTER THE PLAYER DIES), REMOVE ITS HP BAR AND STOP THE BOSS MUSIC
+        if (bossHPBar != null)
+        {
+            bossHPBar.RemoveHPBar(0);
+        }
+
+        if (bossFightIsActive.Value && WorldSoundFXManager.instance != null)
+        {
+            WorldSoundFXManager.instance.StopBossMusic();
+        }
     }
 
     public override IEnumerator ProcessDeathEvent(bool manuallySelectDeathAnimation = false)
@@ -152,14 +161,18 @@ public class AIBossCharacterManager : AICharacterManager
     {
         if (IsOwner)
         {
+            // A DEFEATED BOSS SHOULD NOT START A NEW FIGHT (HP BAR AND MUSIC) WHEN A PLAYER WALKS INTO THE ARENA
+            if (hasBeenDefeated.Value) return;
 
             if (!hasBeenAwakended.Value)
             {
 
                 characterAnimatorManager.PlayerTargetActionAnimation(awakenAnimation, true);
-                bossFightIsActive.Value = true;
                 hasBeenAwakended.Value = true;
             }
+
+            // START THE FIGHT EVEN IF THE BOSS WAS AWAKENED BEFORE, SO RETRYING AFTER DYING TO IT STILL SHOWS THE HP BAR AND PLAYS THE MUSIC
+            bossFightIsActive.Value = true;
 
 
             currentState = idle;
@@ -190,7 +203,7 @@ public class AIBossCharacterManager : AICharacterManager
             GameObject bossHealthBar
                 = Instantiate(PlayerUIManager.instance.playerUIHudManager.bossHealthBarObject, PlayerUIManager.instance.playerUIHudManager.bossHealthBarParent);
 
-            UI_Boss_HP_Bar bossHPBar = bossHealthBar.GetComponentInChildren<UI_Boss_HP_Bar>();
+            bossHPBar = bossHealthBar.GetComponentInChildren<UI_Boss_HP_Bar>();
             bossHPBar.EnableBossHPBar(this);
         }
         else

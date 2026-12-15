@@ -13,6 +13,12 @@ public class UseEquippedSpell : WeaponItemAction
         if (!playerPerformingAction.IsOwner) return;
         if (playerPerformingAction.isDancing) return;
         if (!playerPerformingAction.characterLocomotionManager.isGrounded) return;
+        // THE EQUIPPED SPELL IS CLEARED AFTER EVERY CAST, SO IF NO NEW RUNE HAS BEEN DRAWN THERE IS NOTHING TO CAST
+        if (playerPerformingAction.characterSpellManager.equippedSpell == null)
+        {
+            PlayerUIManager.instance.playerUIPopUpManager.SendMissingSpellErrorPopUp();
+            return;
+        }
         // MAKES SURE ACTION CAN'T BE PERFORMED IF MANA IS LOWER THAN WHAT'S REQUIRED FOR THAT SPELL
         if (playerPerformingAction.playerNetworkManager.currentMana.Value < playerPerformingAction.characterSpellManager.equippedSpell.manaCost)
         {

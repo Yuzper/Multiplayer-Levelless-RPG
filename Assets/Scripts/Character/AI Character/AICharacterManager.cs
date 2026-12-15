@@ -26,6 +26,7 @@ public class AICharacterManager : CharacterManager
     public PursueTargetState pursueTarget;
     public CombatStanceState combatStance;
     public AttackState attack;
+    public WanderingState wandering;
 
     protected override void Awake()
     {
@@ -50,7 +51,12 @@ public class AICharacterManager : CharacterManager
             pursueTarget = Instantiate(pursueTarget);
             combatStance = Instantiate(combatStance);
             attack = Instantiate(attack);
-            currentState = idle;
+            // BOSSES DO NOT HAVE A WANDERING STATE. INSTANTIATING "NULL" THREW AN ERROR, WHICH STOPPED THE BOSS FROM SPAWNING PROPERLY
+            if (wandering != null)
+            {
+                wandering = Instantiate(wandering);
+            }
+            currentState = GetStateWithoutTarget();
         }
     }
 
@@ -70,6 +76,26 @@ public class AICharacterManager : CharacterManager
             ProcessStateMachine();
         }
         
+    }
+
+    protected override void OnEnable()
+    {
+        base.OnEnable();
+        if(characterUIManger.hasFloatingHPBar) 
+        {
+            characterNetworkManager.currentHealth.OnValueChanged += characterUIManger.OnHPChanged;
+        }
+        
+    }
+
+    protected override void OnDisable()
+    {
+        base.OnDisable();
+
+        if (characterUIManger.hasFloatingHPBar)
+        {
+            characterNetworkManager.currentHealth.OnValueChanged -= characterUIManger.OnHPChanged;
+        }
     }
 
     public override IEnumerator ProcessDeathEvent(bool manuallySelectDeathAnimation = false)
@@ -94,6 +120,15 @@ public class AICharacterManager : CharacterManager
         }
     }
 
+
+    // THE STATE WE GO BACK TO WHEN WE HAVE NO TARGET. BOSSES HAVE NO WANDERING STATE, SO THEY GO BACK TO IDLE
+    public AIState GetStateWithoutTarget()
+    {
+        if (wandering != null)
+            return wandering;
+
+        return idle;
+    }
 
     private void ProcessStateMachine()
     {

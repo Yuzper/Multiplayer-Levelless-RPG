@@ -66,10 +66,21 @@ public class WorldAIManager : MonoBehaviour
     {
         foreach (var character in spawnedCharacters)
         {
-            if (character == null) return;
+            // KILLED CHARACTERS ARE DESTROYED AFTER THEIR DEATH ANIMATION, SO THEIR ENTRY IS NULL. WE SKIP THEM
+            // ("return" HERE STOPPED THE LOOP, SO LIVING CHARACTERS WERE NEVER DESPAWNED AND THEIR SPAWNER SPAWNED A DUPLICATE)
+            if (character == null) continue;
 
-            character.GetComponent<NetworkObject>().Despawn();
+            NetworkObject networkObject = character.GetComponent<NetworkObject>();
+
+            if (networkObject.IsSpawned)
+            {
+                networkObject.Despawn();
+            }
         }
+
+        spawnedCharacters.Clear();
+        // THE BOSSES WERE DESPAWNED ABOVE TOO. CLEAR THEM SO "GetBossCharacterByID" FINDS THE NEWLY SPAWNED BOSS, NOT THE OLD DESTROYED ONE
+        spawnedBossCharacters.Clear();
     }
 
     //TODO 
@@ -78,6 +89,19 @@ public class WorldAIManager : MonoBehaviour
         foreach (var character in spawnedCharacters)
         {
             if (character == null) return;
+        }
+    }
+
+    public void ResetAllCharacters()
+    {
+        // ONLY THE SERVER CAN DESPAWN AND SPAWN NETWORK OBJECTS. CLIENTS RESTING AT A SITE OF GRACE GO THROUGH ITS SERVER RPC
+        if (!NetworkManager.Singleton.IsServer) return;
+
+        DespawnAllCharacters();
+
+        foreach (var spawner in aiCharacterSpawners)
+        {
+            spawner.AttemptToSpawnCharacter();
         }
     }
 }

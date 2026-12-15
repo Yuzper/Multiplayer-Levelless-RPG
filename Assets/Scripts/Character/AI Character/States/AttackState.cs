@@ -19,10 +19,14 @@ public class AttackState : AIState
     public override AIState Tick(AICharacterManager aiCharacter)
     {
         if (aiCharacter.aICharacterCombatManager.currentTarget == null)
-            return SwitchState(aiCharacter, aiCharacter.idle);
+            return SwitchState(aiCharacter, aiCharacter.GetStateWithoutTarget());
 
+        // OUR TARGET DIED, SO WE FORGET THEM (OTHERWISE WE KEEP COMING BACK TO THEM, AND CHASE THEM AGAIN AFTER THEY RESPAWN)
         if (aiCharacter.aICharacterCombatManager.currentTarget.isDead.Value)
-            return SwitchState(aiCharacter, aiCharacter.idle);
+        {
+            aiCharacter.aICharacterCombatManager.SetTarget(null);
+            return SwitchState(aiCharacter, aiCharacter.GetStateWithoutTarget());
+        }
 
         aiCharacter.aICharacterCombatManager.RotateTowardsTargetWhilstAttacking(aiCharacter);
 

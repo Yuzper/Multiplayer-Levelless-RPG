@@ -16,6 +16,7 @@ MonoBehaviour:
   itemIcon: {fileID: 21300000, guid: bbce517a1a74f9b4091f5fae67ad2913, type: 3}
   itemDescription: An old ass staff...It may hide some secrets from its age...
   itemID: 6
+  weaponAnimator: {fileID: 22100000, guid: ef6023977a66b464f9440ed52443bdca, type: 2}
   weaponModel: {fileID: 776593370043782888, guid: 5439d90164720a841be833dd71ece3b2,
     type: 3}
   weaponType: 13
@@ -50,6 +51,8 @@ MonoBehaviour:
   oneHandMainHandMouseAttack: {fileID: 11400000, guid: d74c38820cabc804b92c03dd0571a902,
     type: 2}
   oneHandHeavyMainHandMouseAttack: {fileID: 11400000, guid: 71a263f0dd4081141a634d18936fc302,
+    type: 2}
+  oneHandOffHandMouseAction: {fileID: 11400000, guid: 9dc5c7f2f79a64f4d832bd9b96100af7,
     type: 2}
   whooshes:
   - {fileID: 8300000, guid: 8b70a0fb40c237241a538f9ea21485cf, type: 3}

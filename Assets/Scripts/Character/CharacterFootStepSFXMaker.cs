@@ -34,10 +34,6 @@ public class CharacterFootStepSFXMaker : MonoBehaviour
 
         RaycastHit hit;
 
-        // Draw the ray in the Scene view and log the distance
-        Vector3 direction = character.transform.TransformDirection(Vector3.down);
-        Debug.DrawRay(transform.position, direction * distanceToGround, Color.green, 10.0f);
-
         if (Physics.Raycast(transform.position, character.transform.TransformDirection(Vector3.down), out hit, distanceToGround, WorldUtilityManager.instance.GetEnviromentalLayers()))
         {
             hasTouchedGround = true;
