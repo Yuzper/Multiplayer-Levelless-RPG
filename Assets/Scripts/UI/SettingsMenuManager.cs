@@ -79,8 +79,9 @@ public class SettingsMenuManager : MonoBehaviour
         // REMEMBER WHICH BUTTON OPENED US, SO WE CAN SELECT IT AGAIN WHEN WE CLOSE (A CONTROLLER NEEDS A SELECTED BUTTON)
         selectedBeforeOpening = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
 
-        // OPEN ESCAPE MENU
+        // OPEN SETTINGS MENU
         settingsMenu.SetActive(true);
+        SetMenusBehindUsInteractable(false);
         RefreshTexts();
 
         // SELECT THE BACK BUTTON FIRST
@@ -109,14 +110,33 @@ public class SettingsMenuManager : MonoBehaviour
 
     public void CloseSettingsMenu()
     {
-        // CLOSE ESCAPE MENU
+        // CLOSE SETTINGS MENU
         settingsMenu.SetActive(false);
+        SetMenusBehindUsInteractable(true);
         frameWeClosedIn = Time.frameCount;
 
         if (selectedBeforeOpening != null && selectedBeforeOpening.activeInHierarchy)
         {
             EventSystem.current.SetSelectedGameObject(selectedBeforeOpening);
         }
+    }
+
+    // WE COVER THE MENU WE CAME FROM, BUT A CONTROLLER CAN SELECT ANY BUTTON THAT IS TURNED ON, EVEN IF IT IS HIDDEN.
+    // SO THE BUTTONS OF THAT MENU (LIKE "Connect as Client" AND "Main Menu") ARE TURNED OFF WHILE WE ARE OPEN
+    private void SetMenusBehindUsInteractable(bool isInteractable)
+    {
+        if (EscapeMenuManager.instance != null) SetInteractable(EscapeMenuManager.instance.gameObject, isInteractable);
+        if (TitleScreenManager.instance != null) SetInteractable(TitleScreenManager.instance.gameObject, isInteractable);
+    }
+
+    private void SetInteractable(GameObject menuCanvas, bool isInteractable)
+    {
+        if (!menuCanvas.TryGetComponent(out CanvasGroup canvasGroup))
+        {
+            canvasGroup = menuCanvas.AddComponent<CanvasGroup>();
+        }
+
+        canvasGroup.interactable = isInteractable;
     }
 
 }
