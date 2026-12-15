@@ -112,6 +112,8 @@ public class PlayerCamera : MonoBehaviour
     // SHAKES THE CAMERA. THE STRENGTH GOES FROM 0 (NOTHING) TO 1 (THE HARDEST HIT)
     public void Shake(float strength)
     {
+        if (!Utility_Settings.IsCameraShakeOn) return;
+
         strength = Mathf.Clamp01(strength);
 
         // A WEAK HIT DOES NOT CUT OFF THE SHAKE OF A STRONGER ONE. WE ALSO DO NOT ADD THEM UP, SO HITTING A GROUP DOES NOT MAKE THE CAMERA GO WILD

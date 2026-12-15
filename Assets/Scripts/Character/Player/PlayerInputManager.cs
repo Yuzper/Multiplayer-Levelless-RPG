@@ -319,6 +319,7 @@ public class PlayerInputManager : MonoBehaviour
     // RUMBLES THE CONTROLLER, IF THAT IS WHAT WE ARE PLAYING WITH. THE STRENGTH GOES FROM 0 (NOTHING) TO 1 (THE HARDEST HIT)
     public void Rumble(float strength)
     {
+        if (!Utility_Settings.IsControllerRumbleOn) return;
         if (!Utility_Keybinds.IsUsingController || Gamepad.current == null || !Application.isFocused) return;
 
         strength = Mathf.Clamp01(strength * rumbleMultiplier);

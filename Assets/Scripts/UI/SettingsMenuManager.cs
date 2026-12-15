@@ -5,6 +5,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
 using Unity.Netcode;
 using UnityEngine.UI;
+using TMPro;
 
 public class SettingsMenuManager : MonoBehaviour
 {
@@ -18,6 +19,10 @@ public class SettingsMenuManager : MonoBehaviour
     [SerializeField] Button Settings1;
     [SerializeField] Button Settings2;
     [SerializeField] Button Settings3;
+
+    [Header("Texts of the On/Off Buttons")]
+    [SerializeField] TextMeshProUGUI cameraShakeText;
+    [SerializeField] TextMeshProUGUI controllerRumbleText;
 
     private GameObject selectedBeforeOpening;
     private int frameWeClosedIn = -1;
@@ -76,9 +81,30 @@ public class SettingsMenuManager : MonoBehaviour
 
         // OPEN ESCAPE MENU
         settingsMenu.SetActive(true);
+        RefreshTexts();
 
         // SELECT THE BACK BUTTON FIRST
         BackToEscapeMenuButton.Select();
+    }
+
+    // CALLED BY THE CAMERA SHAKE BUTTON
+    public void ToggleCameraShake()
+    {
+        Utility_Settings.IsCameraShakeOn = !Utility_Settings.IsCameraShakeOn;
+        RefreshTexts();
+    }
+
+    // CALLED BY THE CONTROLLER RUMBLE BUTTON
+    public void ToggleControllerRumble()
+    {
+        Utility_Settings.IsControllerRumbleOn = !Utility_Settings.IsControllerRumbleOn;
+        RefreshTexts();
+    }
+
+    private void RefreshTexts()
+    {
+        cameraShakeText.text = "Camera Shake: " + (Utility_Settings.IsCameraShakeOn ? "On" : "Off");
+        controllerRumbleText.text = "Controller Rumble: " + (Utility_Settings.IsControllerRumbleOn ? "On" : "Off");
     }
 
     public void CloseSettingsMenu()
