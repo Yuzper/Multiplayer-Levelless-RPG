@@ -22,7 +22,8 @@ public class ResetActionFlag : StateMachineBehaviour
         character.characterLocomotionManager.canMove = true;
         character.characterLocomotionManager.isRolling = false;
         character.characterLocomotionManager.isBackstepping = false;
-        character.characterLocomotionManager.useMouseForRotation = false;
+        // IF WE STILL HOLD OUR GUARD UP (AFTER A BLOCKED HIT FOR EXAMPLE) WE KEEP FACING OUR CAMERA
+        character.characterLocomotionManager.useMouseForRotation = character.characterNetworkManager.isBlocking.Value;
         character.characterCombatManager.DisableCanDoCombo();
         character.characterCombatManager.DisableCanDoRollingAttack();
         character.characterCombatManager.DisableCanDoBackstepAttack();

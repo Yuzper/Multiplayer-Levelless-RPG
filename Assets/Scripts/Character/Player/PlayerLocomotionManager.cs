@@ -11,19 +11,25 @@ public class PlayerLocomotionManager : CharacterLocomotionManager
     [HideInInspector] public float moveAmount;
 
     [Header("Movement Settings")]
-    private Vector3 moveDirection;
     private Vector3 targetRotationDirection;
     [SerializeField] float walkingSpeed = 2f;
     [SerializeField] float runningSpeed = 5f;
     [SerializeField] float rotationSpeed = 15f;
     [SerializeField] float sprintingSpeed = 6.5f;
+    [Tooltip("The blocking animations are slow walks, so if we move much faster than this while blocking our feet slide over the ground")]
+    [SerializeField] float blockingSpeed = 2f;
+    [Tooltip("How quickly we speed up, slow down and turn on the ground, in metres per second, per second. 45 takes us from standing still to running in about 0.1 seconds")]
+    [SerializeField] float groundAcceleration = 45f;
     [SerializeField] int sprintingStaminaCost = 2;
+    private Vector3 horizontalVelocity; // OUR CURRENT SPEED AND DIRECTION, WITHOUT UP AND DOWN. WE TAKE IT WITH US WHEN WE LEAVE THE GROUND
 
     [Header("Jump")]
     [SerializeField] float jumpHeight = 3;
-    [SerializeField] float jumpForwardSpeed = 5;
+    [Tooltip("How quickly we can change direction in the air, in metres per second, per second. Lower means a jump is more committed")]
+    [SerializeField] float airAcceleration = 10f;
+    [Tooltip("We never get faster in the air than we were on the ground, but if we were slower than this (a jump from standing still) we can still steer up to this speed")]
     [SerializeField] float freeFallSpeed = 2;
-    private Vector3 jumpDirection;
+    private float maximumAirSpeed; // THE SPEED WE LEFT THE GROUND WITH
 
     [Header("Dodge")]
     private Vector3 rollDirection;
@@ -60,12 +66,12 @@ public class PlayerLocomotionManager : CharacterLocomotionManager
             horizontalMovement = player.characterNetworkManager.horizontalMovement.Value;
             moveAmount = player.characterNetworkManager.moveAmount.Value;
 
-            // IF NOT LOCKED ON, PASS MOVE AMOUNT
-            if (!player.playerNetworkManager.isLockedOn.Value || player.playerLocomotionManager.isRolling || player.playerNetworkManager.isSprinting.Value)
+            // IF NOT LOCKED ON OR BLOCKING, PASS MOVE AMOUNT
+            if ((!player.playerNetworkManager.isLockedOn.Value && !player.playerNetworkManager.isBlocking.Value) || player.playerLocomotionManager.isRolling || player.playerNetworkManager.isSprinting.Value)
             {
                 player.playerAnimatorManager.UpdateAnimatorMovementParameters(0, moveAmount, player.playerNetworkManager.isSprinting.Value);
             }
-            // IF LOCKED ON, PASS HORIZONTAL AND VERTICAL
+            // IF LOCKED ON OR BLOCKING WE CAN MOVE SIDEWAYS AND BACKWARDS, SO PASS HORIZONTAL AND VERTICAL
             else
             {
                 player.playerAnimatorManager.UpdateAnimatorMovementParameters(horizontalMovement, verticalMovement, player.playerNetworkManager.isSprinting.Value);
@@ -75,11 +81,29 @@ public class PlayerLocomotionManager : CharacterLocomotionManager
 
     public void HandleAllMovement()
     {
-        if (player.isDead.Value) return;
-        HandleGroundMovement();
+        if (player.isDead.Value)
+        {
+            horizontalVelocity = Vector3.zero;
+            return;
+        }
+
+        if (player.characterLocomotionManager.canMove || player.playerLocomotionManager.canRotate)
+        {
+            GetMovementValues();
+        }
+
+        // WE MOVE EITHER ON THE GROUND OR IN THE AIR, NEVER BOTH AT ONCE. RUNNING, JUMPING AND FALLING USED TO EACH MOVE US IN THE AIR,
+        // AND THEIR SPEEDS ADDED UP TO TWICE OUR RUNNING SPEED
+        if (player.characterLocomotionManager.isGrounded)
+        {
+            HandleGroundMovement();
+        }
+        else
+        {
+            HandleAirMovement();
+        }
+
         HandleRotation();
-        HandleJumpingMovement();
-        HandleFreeFallMovement();
     }
 
     private void GetMovementValues()
@@ -90,61 +114,77 @@ public class PlayerLocomotionManager : CharacterLocomotionManager
         // CLAMP THE MOVEMENTS FOR ANIMATION
     }
 
+    // WHERE OUR MOVEMENT INPUT POINTS, SEEN FROM OUR CAMERA
+    private Vector3 GetInputDirection()
+    {
+        Vector3 inputDirection = PlayerCamera.instance.transform.forward * verticalMovement;
+        inputDirection += PlayerCamera.instance.transform.right * horizontalMovement;
+        inputDirection.y = 0;
+        inputDirection.Normalize();
+
+        return inputDirection;
+    }
+
+    private float GetGroundSpeed()
+    {
+        if (player.playerNetworkManager.isBlocking.Value) return blockingSpeed;
+
+        if (player.playerNetworkManager.isSprinting.Value) return sprintingSpeed;
+
+        return PlayerInputManager.instance.moveAmount > 0.5f ? runningSpeed : walkingSpeed;
+    }
+
     private void HandleGroundMovement()
     {
-        if (player.characterLocomotionManager.canMove || player.playerLocomotionManager.canRotate)
-        {
-            GetMovementValues();
-        }
-
         if (!player.characterLocomotionManager.canMove)
         {
+            // WITH ROOT MOTION THE ANIMATION MOVES US (SEE "RememberRootMotionVelocity"), WITHOUT IT WE STAND STILL
+            if (!player.characterAnimatorManager.applyRootMotion)
+            {
+                horizontalVelocity = Vector3.zero;
+            }
+
             return;
         }
 
         // OUR MOVE DIRECTION IS BASED ON OUR CAMERA FACING PERSPECTIVE & OUR MOVEMENT INPUTS
-        moveDirection = PlayerCamera.instance.transform.forward * verticalMovement;
-        moveDirection = moveDirection + PlayerCamera.instance.transform.right * horizontalMovement;
-        moveDirection.Normalize();
-        moveDirection.y = 0;
-        if (player.playerNetworkManager.isSprinting.Value)
-        {
-            player.characterController.Move(moveDirection * sprintingSpeed * Time.deltaTime);
-        }
-        else
-        {
-            if (PlayerInputManager.instance.moveAmount > 0.5f)
-            {
-                player.characterController.Move(moveDirection * runningSpeed * Time.deltaTime);
-            }
-            else if (PlayerInputManager.instance.moveAmount <= 0.5f)
-            {
-                player.characterController.Move(moveDirection * walkingSpeed * Time.deltaTime);
-            }
-        }
+        Vector3 targetVelocity = GetInputDirection() * GetGroundSpeed();
+        horizontalVelocity = Vector3.MoveTowards(horizontalVelocity, targetVelocity, groundAcceleration * Time.deltaTime);
+        maximumAirSpeed = Mathf.Max(freeFallSpeed, horizontalVelocity.magnitude);
+
+        player.characterController.Move(horizontalVelocity * Time.deltaTime);
     }
 
-    private void HandleJumpingMovement()
+    // JUMPING AND FALLING: WE KEEP THE SPEED WE LEFT THE GROUND WITH, AND CAN ONLY STEER IT A LITTLE
+    private void HandleAirMovement()
     {
-        if (player.playerNetworkManager.isJumping.Value)
+        if (player.characterLocomotionManager.canMove)
         {
-            player.characterController.Move(jumpDirection * jumpForwardSpeed * Time.deltaTime);
+            Vector3 inputDirection = GetInputDirection();
+
+            // WITHOUT ANY INPUT WE SIMPLY FLY ON
+            if (inputDirection != Vector3.zero)
+            {
+                horizontalVelocity = Vector3.MoveTowards(horizontalVelocity, inputDirection * maximumAirSpeed, airAcceleration * Time.deltaTime);
+            }
         }
+        // ROLLING OR ATTACKING OFF A LEDGE: THE ANIMATION IS STILL MOVING US
+        else if (player.characterAnimatorManager.applyRootMotion)
+        {
+            return;
+        }
+
+        player.characterController.Move(horizontalVelocity * Time.deltaTime);
     }
 
-    private void HandleFreeFallMovement()
+    // WHILE AN ANIMATION MOVES US WE REMEMBER HOW FAST, SO A ROLL FLOWS INTO A RUN (OR A FALL) INSTEAD OF STARTING AGAIN FROM STANDING STILL
+    public void RememberRootMotionVelocity(Vector3 rootMotion)
     {
-        if (!player.characterLocomotionManager.isGrounded)
-        {
-            Vector3 freeFallDirection;
+        if (Time.deltaTime <= 0) return;
 
-            freeFallDirection = PlayerCamera.instance.transform.forward * PlayerInputManager.instance.verticalInput;
-            freeFallDirection = freeFallDirection + PlayerCamera.instance.transform.right * PlayerInputManager.instance.horizontalInput;
-            freeFallDirection.y = 0;
-
-            player.characterController.Move(freeFallDirection * freeFallSpeed * Time.deltaTime);
-
-        }
+        rootMotion.y = 0;
+        horizontalVelocity = rootMotion / Time.deltaTime;
+        maximumAirSpeed = Mathf.Max(freeFallSpeed, horizontalVelocity.magnitude);
     }
 
     private void HandleRotation()
@@ -219,6 +259,13 @@ public class PlayerLocomotionManager : CharacterLocomotionManager
     public void HandleSprinting()
     {
         if (player.isPerformingAction)
+        {
+            player.playerNetworkManager.isSprinting.Value = false;
+            return;
+        }
+
+        // WE CAN NOT SPRINT WITH OUR GUARD UP
+        if (player.playerNetworkManager.isBlocking.Value)
         {
             player.playerNetworkManager.isSprinting.Value = false;
             return;
@@ -309,24 +356,8 @@ public class PlayerLocomotionManager : CharacterLocomotionManager
 
         player.playerAnimatorManager.PlayerTargetActionAnimation("BasicMotions@Jump01 - Start", false, true, true, true);
 
+        // HOW FAR WE JUMP FOLLOWS FROM HOW FAST WE ARE MOVING WHEN WE LEAVE THE GROUND (SEE "HandleAirMovement")
         player.playerNetworkManager.isJumping.Value = true;
-
-        jumpDirection = PlayerCamera.instance.cameraObject.transform.forward * PlayerInputManager.instance.verticalInput;
-        jumpDirection += PlayerCamera.instance.cameraObject.transform.right * PlayerInputManager.instance.horizontalInput;
-        jumpDirection.y = 0;
-
-        if (jumpDirection != Vector3.zero)
-        {
-            // IF WE ARE SPRINTING, JUMP DIRECTION IS AT FULL DISTANCE
-            if (PlayerInputManager.instance.moveAmount > 0.5)
-            {
-                jumpDirection *= 0.75f;
-            }
-            else if (PlayerInputManager.instance.moveAmount <= 0.5)
-            {
-                jumpDirection *= 0.5f;
-            }
-        }
     }
 
     public void ApplyJumpingVelocity()

@@ -475,9 +475,9 @@ public class PlayerInputManager : MonoBehaviour
             player.playerNetworkManager.isMoving.Value = false;
         }
 
-        // IF WE ARE NOT LOCKED ON, ONLY USE THE MOVE AMOUNT
+        // IF WE ARE NOT LOCKED ON OR BLOCKING, WE ALWAYS FACE THE WAY WE MOVE, SO ONLY USE THE MOVE AMOUNT
 
-        if (!player.playerNetworkManager.isLockedOn.Value || player.playerLocomotionManager.isRolling || player.playerNetworkManager.isSprinting.Value)
+        if ((!player.playerNetworkManager.isLockedOn.Value && !player.playerNetworkManager.isBlocking.Value) || player.playerLocomotionManager.isRolling || player.playerNetworkManager.isSprinting.Value)
         {
             player.playerAnimatorManager.UpdateAnimatorMovementParameters(0, moveAmount, player.playerNetworkManager.isSprinting.Value);
         }

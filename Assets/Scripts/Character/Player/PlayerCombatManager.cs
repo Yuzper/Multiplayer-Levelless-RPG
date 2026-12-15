@@ -29,6 +29,12 @@ public class PlayerCombatManager : CharacterCombatManager
             // PERFORM THE ACTION
             weaponAction.AttemptToPerformAction(player, weaponPerformingAction);
 
+            // IF THE ACTION DID NOT START (NO STAMINA, IN THE AIR, NO SPELL EQUIPPED) NOTHING WOULD EVER TURN THIS OFF, AND WE KEEP FACING OUR CAMERA WHILE WE RUN
+            if (!player.isPerformingAction && !player.playerNetworkManager.isBlocking.Value)
+            {
+                player.characterLocomotionManager.useMouseForRotation = false;
+            }
+
             // NOTIFY THE SERVER WE HAVE PERFORMED THE ACTION, SO WE PERFORM IT FROM THEIR PERSPECTIVE ALSO
             player.playerNetworkManager.NotifyTheServerOfWeaponActionServerRpc(NetworkManager.Singleton.LocalClientId, weaponAction.actionID, weaponPerformingAction.itemID);
         }

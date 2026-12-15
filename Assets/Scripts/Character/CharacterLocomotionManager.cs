@@ -34,6 +34,23 @@ public class CharacterLocomotionManager : MonoBehaviour
     {
         HandleGroundCheck();
 
+        // THIS CHARACTER IS MOVED BY ANOTHER MACHINE, AND CharacterManager.Update ALREADY FOLLOWS ITS NETWORK POSITION, WHICH INCLUDES JUMPING AND FALLING.
+        // OUR OWN GRAVITY ON TOP OF THAT PULLED IT AWAY FROM THERE EVERY FRAME, SO WE ONLY KEEP TRACK OF HOW LONG IT IS IN THE AIR (FOR THE FALLING ANIMATION)
+        if (character.IsSpawned && !character.IsOwner)
+        {
+            if (isGrounded)
+            {
+                inAirTimer = 0;
+            }
+            else
+            {
+                inAirTimer += Time.deltaTime;
+                character.animator.SetFloat("inAirTimer", inAirTimer);
+            }
+
+            return;
+        }
+
         if (character.characterLocomotionManager.isGrounded)
         {
             if (yVelocity.y < 0)

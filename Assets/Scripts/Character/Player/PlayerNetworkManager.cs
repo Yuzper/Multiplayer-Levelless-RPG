@@ -105,6 +105,12 @@ public void SetNewMaxHealthValue(int oldConstitution, int newConstitution)
         base.OnIsBlockingChanged(old, newvalue);
         if (IsOwner)
         {
+            // WE FACE OUR CAMERA WHILE BLOCKING. STOP DOING THAT WHEN WE LOWER OUR GUARD (AN ACTION THAT IS STILL PLAYING STOPS IT WHEN IT ENDS, SEE ResetActionFlag)
+            if (!newvalue && !player.isPerformingAction)
+            {
+                player.characterLocomotionManager.useMouseForRotation = false;
+            }
+
             player.playerStatsManager.blockingPhysicalAbsorption = player.playerCombatManager.currentWeaponBeingUsed.physicalBaseDamageAbsoption;
             player.playerStatsManager.blockingMagicAbsorption = player.playerCombatManager.currentWeaponBeingUsed.magicBaseDamageAbsoption;
             player.playerStatsManager.blockingFireAbsorption = player.playerCombatManager.currentWeaponBeingUsed.fireBaseDamageAbsoption;
