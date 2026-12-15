@@ -52,6 +52,13 @@ public class TitleScreenManager : MonoBehaviour
         WorldSaveGameManager.instance.AttemptToCreateNewGame();
     }
 
+    // THE BUTTON CALLS US INSTEAD OF THE SETTINGS MENU ITSELF. THE SETTINGS MENU OF THE FIRST TIME WE WERE HERE IS KEPT AND THE ONE OF THIS SCENE IS DESTROYED,
+    // SO AFTER RETURNING FROM A GAME THE BUTTON WOULD CALL ONE THAT IS GONE
+    public void OpenSettingsMenu()
+    {
+        SettingsMenuManager.instance.OpenSettingsMenu();
+    }
+
     public void OpenLoadGameMenu()
     {
         // CLOSE MAIN MENU (THIS USED TO DISABLE THE LOAD MENU INSTEAD, SO THE MAIN MENU STAYED VISIBLE BEHIND IT)
