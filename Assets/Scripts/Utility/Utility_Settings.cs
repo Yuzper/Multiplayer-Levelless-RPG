@@ -6,6 +6,7 @@ public static class Utility_Settings
 {
     private const string cameraShakeKey = "Camera Shake";
     private const string controllerRumbleKey = "Controller Rumble";
+    private const string tutorialKey = "Tutorial";
 
     public static bool IsCameraShakeOn
     {
@@ -17,6 +18,12 @@ public static class Utility_Settings
     {
         get { return IsOn(controllerRumbleKey); }
         set { Save(controllerRumbleKey, value); }
+    }
+
+    public static bool IsTutorialOn
+    {
+        get { return IsOn(tutorialKey); }
+        set { Save(tutorialKey, value); }
     }
 
     // PlayerPrefs CAN NOT SAVE A BOOL, SO 1 MEANS ON AND 0 MEANS OFF

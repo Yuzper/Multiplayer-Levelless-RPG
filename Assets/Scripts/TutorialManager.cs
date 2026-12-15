@@ -18,6 +18,7 @@ public class TutorialManager : MonoBehaviour
         if (instance == null)
         {
             instance = this;
+            ShowOrHideTutorials();
         }
         else
         {
@@ -25,6 +26,12 @@ public class TutorialManager : MonoBehaviour
         }
     }
 
+    // FOLLOWS THE TUTORIAL SETTING. WHILE WE ARE HIDDEN, TurnTutorialOn STILL KEEPS TRACK OF WHICH HINT IS NEEDED,
+    // SO THE RIGHT ONE IS SHOWN WHEN THE PLAYER TURNS THE TUTORIAL BACK ON
+    public void ShowOrHideTutorials()
+    {
+        gameObject.SetActive(Utility_Settings.IsTutorialOn);
+    }
 
     public void TurnTutorialOn(TutorialType tutorialType)
     {

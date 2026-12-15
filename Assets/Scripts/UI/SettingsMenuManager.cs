@@ -23,6 +23,7 @@ public class SettingsMenuManager : MonoBehaviour
     [Header("Texts of the On/Off Buttons")]
     [SerializeField] TextMeshProUGUI cameraShakeText;
     [SerializeField] TextMeshProUGUI controllerRumbleText;
+    [SerializeField] TextMeshProUGUI tutorialText;
 
     private GameObject selectedBeforeOpening;
     private int frameWeClosedIn = -1;
@@ -102,10 +103,21 @@ public class SettingsMenuManager : MonoBehaviour
         RefreshTexts();
     }
 
+    // CALLED BY THE TUTORIAL BUTTON
+    public void ToggleTutorial()
+    {
+        Utility_Settings.IsTutorialOn = !Utility_Settings.IsTutorialOn;
+        RefreshTexts();
+
+        // THE HINTS MAY BE ON THE SCREEN BEHIND US RIGHT NOW
+        if (TutorialManager.instance != null) TutorialManager.instance.ShowOrHideTutorials();
+    }
+
     private void RefreshTexts()
     {
         cameraShakeText.text = "Camera Shake: " + (Utility_Settings.IsCameraShakeOn ? "On" : "Off");
         controllerRumbleText.text = "Controller Rumble: " + (Utility_Settings.IsControllerRumbleOn ? "On" : "Off");
+        tutorialText.text = "Tutorial: " + (Utility_Settings.IsTutorialOn ? "On" : "Off");
     }
 
     public void CloseSettingsMenu()
