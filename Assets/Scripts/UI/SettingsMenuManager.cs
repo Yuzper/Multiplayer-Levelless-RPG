@@ -1,6 +1,8 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
 using Unity.Netcode;
 using UnityEngine.UI;
 
@@ -16,6 +18,9 @@ public class SettingsMenuManager : MonoBehaviour
     [SerializeField] Button Settings1;
     [SerializeField] Button Settings2;
     [SerializeField] Button Settings3;
+
+    private GameObject selectedBeforeOpening;
+    private int frameWeClosedIn = -1;
 
 
     private void Awake()
@@ -35,8 +40,40 @@ public class SettingsMenuManager : MonoBehaviour
         DontDestroyOnLoad(gameObject);
     }
 
+    private void Update()
+    {
+        // ESCAPE (OR B ON A CONTROLLER) GOES ONE STEP BACK: FROM THE KEYBINDS TO THE SETTINGS, AND FROM THE SETTINGS TO THE MENU WE CAME FROM
+        if (!settingsMenu.activeSelf || !WasCancelPressed()) return;
+
+        if (KeybindsMenuManager.instance != null && KeybindsMenuManager.instance.IsOpen)
+        {
+            // DOES NOTHING WHILE A NEW KEY IS BEING CHOSEN, BECAUSE THEN THE BUTTON IS MEANT FOR THAT
+            KeybindsMenuManager.instance.CloseKeybindsMenu();
+        }
+        else
+        {
+            CloseSettingsMenu();
+        }
+    }
+
+    private bool WasCancelPressed()
+    {
+        InputSystemUIInputModule inputModule = EventSystem.current != null ? EventSystem.current.currentInputModule as InputSystemUIInputModule : null;
+
+        return inputModule != null && inputModule.cancel != null && inputModule.cancel.action.WasPressedThisFrame();
+    }
+
+    // THE ESCAPE MENU BEHIND US LISTENS TO ESCAPE TOO, BUT SHOULD LEAVE IT TO US WHILE WE ARE OPEN (OR IF THIS ESCAPE IS THE ONE THAT JUST CLOSED US)
+    public bool IsUsingEscape()
+    {
+        return settingsMenu.activeSelf || frameWeClosedIn == Time.frameCount;
+    }
+
     public void OpenSettingsMenu()
     {
+        // REMEMBER WHICH BUTTON OPENED US, SO WE CAN SELECT IT AGAIN WHEN WE CLOSE (A CONTROLLER NEEDS A SELECTED BUTTON)
+        selectedBeforeOpening = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
+
         // OPEN ESCAPE MENU
         settingsMenu.SetActive(true);
 
@@ -48,6 +85,12 @@ public class SettingsMenuManager : MonoBehaviour
     {
         // CLOSE ESCAPE MENU
         settingsMenu.SetActive(false);
+        frameWeClosedIn = Time.frameCount;
+
+        if (selectedBeforeOpening != null && selectedBeforeOpening.activeInHierarchy)
+        {
+            EventSystem.current.SetSelectedGameObject(selectedBeforeOpening);
+        }
     }
 
 }

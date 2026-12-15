@@ -110,3 +110,35 @@ public enum TutorialType
     Drawing,
     Spell
 }
+
+// EVERYTHING THE PLAYER CAN CHANGE THE KEY OF (SEE Utility_Keybinds)
+public enum Keybind
+{
+    MoveForward,
+    MoveBack,
+    MoveLeft,
+    MoveRight,
+    LightAttack,
+    HeavyAttack,
+    HeavyAttackModifier,    // HELD TOGETHER WITH THE LIGHT ATTACK, IT MAKES A HEAVY ATTACK
+    Block,
+    Dodge,
+    Sprint,
+    Jump,
+    LockOn,
+    LockOnLeft,
+    LockOnRight,
+    Interact,
+    SwitchOffHandWeapon,
+    SwitchMainHandWeapon,
+    DrawRune,
+    Dance
+}
+
+// EVERY KEYBIND CAN HAVE ONE KEY IN EACH OF THESE. THE NAMES MUST MATCH THE "groups" OF THE BINDINGS IN PlayerControls
+public enum KeybindSlot
+{
+    Key,
+    Alternative,
+    Controller
+}

@@ -45,7 +45,8 @@ public class TutorialManager : MonoBehaviour
         }
     }
 
-    // THE HINT FOR EACH SITUATION. IN MELEE WE SHOW HOW TO LOCK ON, AND ONCE LOCKED ON WE SHOW HOW TO FIGHT
+    // THE HINT FOR EACH SITUATION. NOTE THE FIELD NAMES ARE THE WRONG WAY AROUND IN THE INSPECTOR: "lockOnTutorial" HOLDS THE FIGHT TUTORIAL
+    // (ATTACKS AND HOW TO LOCK ON), SHOWN WHEN WE EQUIP A MELEE WEAPON, AND "fightingTutorial" HOLDS THE LOCK ON TUTORIAL, SHOWN WHILE WE ARE LOCKED ON
     private GameObject GetTutorialObject(TutorialType tutorialType)
     {
         switch (tutorialType)

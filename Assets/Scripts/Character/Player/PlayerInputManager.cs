@@ -16,6 +16,9 @@ public class PlayerInputManager : MonoBehaviour
     [SerializeField] Vector2 cameraInput;
     public float cameraVerticalInput;
     public float cameraHorizontalInput;
+    // THE MOUSE TELLS US HOW FAR IT MOVED AND A STICK HOW FAST WE SHOULD TURN (FROM -1 TO 1), SO WE KEEP THEM APART
+    [SerializeField] Vector2 stickInput;
+    public Vector2 cameraStickInput;
 
     [Header("LOCK ON INPUT")]
     [SerializeField] bool lockOnInput;
@@ -100,7 +103,7 @@ public class PlayerInputManager : MonoBehaviour
 
         if (playerControls != null)
         {
-            playerControls.Disable();
+            DisableControls();
         }
         escapeMenu = EscapeMenuManager.instance;
     }
@@ -130,7 +133,7 @@ public class PlayerInputManager : MonoBehaviour
 
             if (playerControls != null)
             {
-                playerControls.Disable();
+                DisableControls();
             }
 
             // THE MAIN MENU NEEDS A FREE, VISIBLE CURSOR
@@ -164,8 +167,14 @@ public class PlayerInputManager : MonoBehaviour
         {
             playerControls = new PlayerControls();
 
+            // USE THE KEYS THE PLAYER CHOSE IN THE SETTINGS MENU, AND KEEP FOLLOWING THEM WHEN THEY CHANGE
+            ApplyChosenKeys();
+            Utility_Keybinds.OnKeybindsChanged += ApplyChosenKeys;
+
             playerControls.PlayerMovement.Movement.performed += i => movementInput = i.ReadValue<Vector2>();
-            playerControls.PlayerCamera.Movement.performed += i => cameraInput = i.ReadValue<Vector2>();
+            playerControls.PlayerMovement.Movement.canceled += i => movementInput = Vector2.zero;
+            playerControls.PlayerCamera.Movement.performed += ReadCameraInput;
+            // SHIFT BY DEFAULT: A QUICK TAP DODGES (WHEN RELEASED), HOLDING IT SPRINTS. THE TAP AND HOLD TIMES ARE THE "Tap" AND "Hold" INTERACTIONS IN PlayerControls
             // A DODGE PRESSED WHILE WE ARE STILL BUSY IS QUED, SO IT HAPPENS AS SOON AS THE CURRENT ACTION ENDS
             playerControls.PlayerActions.Dodge.performed += i => { dodgeInput = true; QueInput(ref que_Dodge_Input); };
             playerControls.PlayerActions.Jump.performed += i => jumpInput = true;
@@ -196,19 +205,27 @@ public class PlayerInputManager : MonoBehaviour
             playerControls.PlayerActions.Interact.performed += i => interactionInput = true;
 
             // Mouse Attack Actions
-            playerControls.PlayerActions.MainHandAttack.performed += i => mainHandAttackInput = true;
-            playerControls.PlayerActions.MainHandHeavyAttack.performed += i => mainHandHeavyAttackInput = true;
-            playerControls.PlayerActions.MainHandChargeAttack.performed += i => mainHandChargeAttackInput = true;
+            // THE PLAYER CAN CHANGE THESE KEYS, SO NEVER CHECK FOR A CERTAIN KEY HERE, ASK Utility_Keybinds INSTEAD. BY DEFAULT:
+            // LEFT MOUSE: LIGHT ATTACK. CTRL + LEFT MOUSE: HEAVY ATTACK (HOLD TO CHARGE), SO A LEFT CLICK WITH CTRL HELD IS NOT ALSO A LIGHT ATTACK
+            // RIGHT MOUSE: BLOCK IF OUR OFF HAND HOLDS SOMETHING (A SHIELD FOR EXAMPLE), OTHERWISE HEAVY ATTACK (SEE "DoesSharedKeyBlock"). B ALWAYS BLOCKS
+            playerControls.PlayerActions.MainHandAttack.performed += i => { if (!Utility_Keybinds.IsHeld(Keybind.HeavyAttackModifier)) mainHandAttackInput = true; };
+            playerControls.PlayerActions.MainHandHeavyAttack.performed += i => { if (!IsHeavyAttackKeyBlocking(i)) mainHandHeavyAttackInput = true; };
+            playerControls.PlayerActions.MainHandChargeAttack.performed += i => { if (!IsHeavyAttackKeyBlocking(i)) mainHandChargeAttackInput = true; };
             playerControls.PlayerActions.MainHandChargeAttack.canceled += i => mainHandChargeAttackInput = false;
-            playerControls.PlayerActions.OffHandAction.performed += i => offHandActionInput = true;
-            playerControls.PlayerActions.OffHandAction.canceled += i => player.playerNetworkManager.isBlocking.Value = false;
+            playerControls.PlayerActions.OffHandAction.performed += i => { if (IsBlockKeyBlocking(i)) offHandActionInput = true; };
+            playerControls.PlayerActions.OffHandAction.canceled += i => { if (player != null) player.playerNetworkManager.isBlocking.Value = false; };
 
             // QUED Inputs
-            playerControls.PlayerActions.QueMainHandAttack.performed += i => QueInput(ref que_RB_Input);
-            playerControls.PlayerActions.QueMainHandHeavyAttack.performed += i => QueInput(ref que_RT_Input);
+            playerControls.PlayerActions.QueMainHandAttack.performed += i => { if (!Utility_Keybinds.IsHeld(Keybind.HeavyAttackModifier)) QueInput(ref que_RB_Input); };
+            playerControls.PlayerActions.QueMainHandHeavyAttack.performed += i => { if (!IsHeavyAttackKeyBlocking(i)) QueInput(ref que_RT_Input); };
 
             // UI
             playerControls.UI.EscapeMenu.performed += i => escapeMenuInput = true;
+
+            // EVERY INPUT TELLS US WHETHER WE PLAY WITH A CONTROLLER OR NOT (THE CAMERA DOES THIS IN "ReadCameraInput")
+            playerControls.PlayerMovement.Get().actionTriggered += RememberWhichDeviceIsUsed;
+            playerControls.PlayerActions.Get().actionTriggered += RememberWhichDeviceIsUsed;
+            playerControls.UI.Get().actionTriggered += RememberWhichDeviceIsUsed;
 
             // Spell casting
             playerControls.PlayerSpellcasting.SpellDraw.performed += OnClickPerformed;
@@ -218,10 +235,46 @@ public class PlayerInputManager : MonoBehaviour
         playerControls.Enable();
     }
 
+    private void ReadCameraInput(InputAction.CallbackContext context)
+    {
+        Vector2 input = context.ReadValue<Vector2>();
+
+        if (context.control.device is Gamepad)
+        {
+            stickInput = input;
+
+            // A STICK THAT IS NOT TOUCHED ALSO SENDS INPUT, BUT THAT IS ALWAYS ZERO
+            if (input != Vector2.zero) Utility_Keybinds.SetIsUsingController(true);
+        }
+        else
+        {
+            cameraInput = input;
+        }
+    }
+
+    private void RememberWhichDeviceIsUsed(InputAction.CallbackContext context)
+    {
+        if (context.performed) Utility_Keybinds.SetIsUsingController(context.control.device is Gamepad);
+    }
+
+    // A STICK THAT IS HELD WHILE WE STOP LISTENING NEVER TELLS US IT WAS RELEASED, SO FORGET IT OR THE CAMERA KEEPS TURNING
+    private void DisableControls()
+    {
+        playerControls.Disable();
+        cameraInput = Vector2.zero;
+        stickInput = Vector2.zero;
+    }
+
+    private void ApplyChosenKeys()
+    {
+        Utility_Keybinds.ApplyTo(playerControls);
+    }
+
     private void OnDestroy()
     {
         // IF WE DESTROY THIS OBJECT, UNSUBSCRIBE FROM THIS EVENT
         SceneManager.activeSceneChanged -= SceneManager_activeSceneChanged;
+        Utility_Keybinds.OnKeybindsChanged -= ApplyChosenKeys;
     }
 
     private void OnApplicationFocus(bool focus)
@@ -240,7 +293,7 @@ public class PlayerInputManager : MonoBehaviour
             }
             else
             {
-                playerControls.Disable();
+                DisableControls();
             }
         }
     }
@@ -282,8 +335,9 @@ public class PlayerInputManager : MonoBehaviour
             
             if (player.playerInventoryManager.currentMainHandWeapon.weaponType == WeaponType.Staff || player.playerInventoryManager.currentMainHandWeapon.weaponType == WeaponType.Wand)
             {
-
-            } 
+                // A STAFF OR WAND HAS NO HEAVY ATTACK. FORGET THE INPUT, OR IT WOULD HAPPEN AS SOON AS WE SWITCH TO ANOTHER WEAPON
+                mainHandHeavyAttackInput = false;
+            }
             else
             {
                 HandleMouseHeavyAttackInput();
@@ -391,6 +445,13 @@ public class PlayerInputManager : MonoBehaviour
         verticalInput = movementInput.y;
         horizontalInput = movementInput.x;
 
+        // THE STICK THAT MOVES US ALSO MOVES THROUGH THE MENUS, SO DO NOT WALK AROUND (OR OFF A CLIFF) WHILE CHOOSING SOMETHING THERE
+        if (Utility_Keybinds.IsUsingController && IsMenuOpen())
+        {
+            verticalInput = 0;
+            horizontalInput = 0;
+        }
+
         moveAmount = Mathf.Clamp01(Mathf.Abs(verticalInput) + Mathf.Abs(horizontalInput));
 
         // WE CLAMP THE VALUES, SO THEY ARE 0, 0.5 or 1 (OPTIONAL)
@@ -433,13 +494,22 @@ public class PlayerInputManager : MonoBehaviour
         {
             cameraVerticalInput = 0;
             cameraHorizontalInput = 0;
+            cameraStickInput = Vector2.zero;
         }
         else
         {
             cameraVerticalInput = cameraInput.y;
             cameraHorizontalInput = cameraInput.x;
+            // A CONTROLLER THAT IS UNPLUGGED WHILE ITS STICK IS HELD NEVER TELLS US THE STICK WAS RELEASED
+            cameraStickInput = Gamepad.current != null ? stickInput : Vector2.zero;
         }
 
+    }
+
+    private bool IsMenuOpen()
+    {
+        return (EscapeMenuManager.instance != null && EscapeMenuManager.instance.escapeMenu.activeSelf)
+            || (SettingsMenuManager.instance != null && SettingsMenuManager.instance.settingsMenu.activeSelf);
     }
 
     // ACTIONS SECTION
@@ -560,6 +630,10 @@ public class PlayerInputManager : MonoBehaviour
         if (escapeMenuInput && WorldSaveGameManager.instance.GetWorldSceneIndex() != 0) // Index 0 is Main Menu
         {
             escapeMenuInput = false;
+
+            // THE SETTINGS MENU LIES ON TOP OF THE ESCAPE MENU, SO ESCAPE IS FOR THE SETTINGS MENU FIRST
+            if (SettingsMenuManager.instance != null && SettingsMenuManager.instance.IsUsingEscape()) return;
+
             EscapeMenuManager.instance.DecideOpenOrCloseEscapeMenu();
         }
     }
@@ -644,7 +718,7 @@ public class PlayerInputManager : MonoBehaviour
     //// Attack Inputs ////
     private void HandleMouseAttackInput()
     {
-        // LEFT MOUSE CLICK
+        // LEFT MOUSE CLICK BY DEFAULT
         if (mainHandAttackInput)
         {
             mainHandAttackInput = false;
@@ -659,10 +733,9 @@ public class PlayerInputManager : MonoBehaviour
 
     private void HandleOffHandActionInput()
     {
-        // LEFT MOUSE CLICK
+        // BY DEFAULT RIGHT MOUSE CLICK (WITH SOMETHING IN OUR OFF HAND) OR B
         if (offHandActionInput)
         {
-            Debug.Log("BLOCKING");
             offHandActionInput = false;
             // TODO: IF WE HAVE A UI WINDOW OPEN, RETURN AND DO NOTHING
 
@@ -675,7 +748,7 @@ public class PlayerInputManager : MonoBehaviour
 
     private void HandleMouseHeavyAttackInput()
     {
-        // LEFT MOUSE CLICK
+        // BY DEFAULT CTRL + LEFT MOUSE CLICK, OR RIGHT MOUSE CLICK WITH AN EMPTY OFF HAND
         if (mainHandHeavyAttackInput)
         {
             mainHandHeavyAttackInput = false;
@@ -696,6 +769,43 @@ public class PlayerInputManager : MonoBehaviour
                 player.playerNetworkManager.isChargingMainHandAttack.Value = mainHandChargeAttackInput;
             }
         }
+    }
+
+    // BLOCK, HEAVY ATTACK AND DRAWING RUNES CAN SHARE A KEY (THE RIGHT MOUSE BUTTON BY DEFAULT). THEN OUR WEAPONS DECIDE WHAT IT DOES:
+    // IT BLOCKS WHEN OUR OFF HAND HOLDS SOMETHING, LIKE A SHIELD OR A SECOND SWORD, AND IS OUR HEAVY ATTACK WHEN THE OFF HAND IS EMPTY.
+    // WITH A STAFF OR WAND IN OUR MAIN HAND IT DRAWS RUNES (SEE "OnClickPerformed")
+    private bool DoesSharedKeyBlock()
+    {
+        if (player == null || IsHoldingStaffOrWand()) return false;
+
+        WeaponItems offHandWeapon = player.playerInventoryManager.currentOffHandWeapon;
+
+        return offHandWeapon != null && offHandWeapon.weaponType != WeaponType.Unarmed;
+    }
+
+    private bool IsHoldingStaffOrWand()
+    {
+        if (player == null) return false;
+
+        WeaponItems mainHandWeapon = player.playerInventoryManager.currentMainHandWeapon;
+
+        return mainHandWeapon != null && (mainHandWeapon.weaponType == WeaponType.Staff || mainHandWeapon.weaponType == WeaponType.Wand);
+    }
+
+    // A KEY THAT IS ONLY FOR BLOCKING ALWAYS BLOCKS
+    private bool IsBlockKeyBlocking(InputAction.CallbackContext context)
+    {
+        if (Utility_Keybinds.IsKeyOf(Keybind.HeavyAttack, context.control)) return DoesSharedKeyBlock();
+
+        if (Utility_Keybinds.IsKeyOf(Keybind.DrawRune, context.control)) return !IsHoldingStaffOrWand();
+
+        return true;
+    }
+
+    // A KEY PRESS THAT BLOCKS SHOULD NOT ALSO START OR CHARGE A HEAVY ATTACK
+    private bool IsHeavyAttackKeyBlocking(InputAction.CallbackContext context)
+    {
+        return Utility_Keybinds.IsKeyOf(Keybind.Block, context.control) && DoesSharedKeyBlock();
     }
 
     private void QueInput(ref bool quedInput)   //  PASSING A REFERENCE MEANS WE PASS A SPECIFIC BOOL, AND NOT THE VALUE OF THAT BOOL (TRUE OR FALSE)

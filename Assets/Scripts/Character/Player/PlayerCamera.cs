@@ -14,6 +14,9 @@ public class PlayerCamera : MonoBehaviour
     [SerializeField] float cameraSmoothSpeed = 1; // THE BIGGER THIS NUMBER, THE LONGER FOR THE CAMERA TO REACH ITS POSITION DURING MOVEMENT
     [SerializeField] float leftAndRightRotationSpeed = 100;
     [SerializeField] float upAndDownRotationSpeed = 100;
+    [Tooltip("Degrees per second while the camera stick of a controller is pushed all the way")]
+    [SerializeField] float stickLeftAndRightRotationSpeed = 180;
+    [SerializeField] float stickUpAndDownRotationSpeed = 120;
     [SerializeField] float minimumPivot = -40;
     [SerializeField] float maximumPivot = 60;
     [SerializeField] float cameraCollisionRadius = 0.2f;
@@ -90,6 +93,9 @@ public class PlayerCamera : MonoBehaviour
 
     private void HandlePlayerZoom()
     {
+        // THE MOUSE WHEEL SCROLLS THROUGH THE KEYBINDS WHILE THE SETTINGS MENU IS OPEN
+        if (SettingsMenuManager.instance != null && SettingsMenuManager.instance.settingsMenu.activeSelf) return;
+
         // THE INPUT SYSTEM GIVES 120 PER NOTCH OF THE MOUSE WHEEL (ON WINDOWS), THE OLD "Mouse ScrollWheel" AXIS GAVE 0.1, SO WE SCALE IT TO KEEP THE SAME ZOOM SPEED
         float scrollWheelNotches = Mouse.current != null ? Mouse.current.scroll.ReadValue().y / 120f : 0;
         float scrollWheel = -scrollWheelNotches * 0.1f; // A minus in front since the standard input is reverse of what is expected from a zoom.
@@ -144,6 +150,12 @@ public class PlayerCamera : MonoBehaviour
             leftAndRightLookAngle += (PlayerInputManager.instance.cameraHorizontalInput * leftAndRightRotationSpeed) / tunedFrameRate;
             // ROTATE UP AND DOWN BASED ON VERTICAL MOVEMENT OF THE MOUSE
             upAndDownLookAngle -= (PlayerInputManager.instance.cameraVerticalInput * upAndDownRotationSpeed) / tunedFrameRate;
+
+            // THE STICK OF A CONTROLLER IS A SPEED, SO THAT ONE WE DO MULTIPLY BY DELTA TIME. SMALL PUSHES TURN EXTRA SLOWLY, WHICH MAKES AIMING EASIER
+            Vector2 cameraStickInput = PlayerInputManager.instance.cameraStickInput * PlayerInputManager.instance.cameraStickInput.magnitude;
+            leftAndRightLookAngle += cameraStickInput.x * stickLeftAndRightRotationSpeed * Time.deltaTime;
+            upAndDownLookAngle -= cameraStickInput.y * stickUpAndDownRotationSpeed * Time.deltaTime;
+
             // CLAMP THE UP AND DOWN LOOK ANGLE BETWEEN A MIN AND MAX VALUE
             upAndDownLookAngle = Mathf.Clamp(upAndDownLookAngle, minimumPivot, maximumPivot);
 
