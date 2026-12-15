@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using Unity.Netcode;
 using UnityEngine.UI;
+using UnityEngine.InputSystem;
 
 public class TitleScreenManager : MonoBehaviour
 {
@@ -13,6 +14,7 @@ public class TitleScreenManager : MonoBehaviour
     [SerializeField] GameObject titleScreenLoadMenu;
 
     [Header("Buttons")]
+    [SerializeField] Button pressStartButton;
     [SerializeField] Button loadMenuReturnButton;
     [SerializeField] Button mainMenuNewGameButton;
     [SerializeField] Button mainMenuLoadGameButton;
@@ -40,6 +42,16 @@ public class TitleScreenManager : MonoBehaviour
             Destroy(gameObject);
         }
     }
+
+    private void Update()
+    {
+        // THE BUTTON SAYS "PRESS START", SO THE START BUTTON OF A CONTROLLER PRESSES IT TOO (NOT ONLY A, LIKE IN THE OTHER MENUS)
+        if (pressStartButton.gameObject.activeInHierarchy && Gamepad.current != null && Gamepad.current.startButton.wasPressedThisFrame)
+        {
+            pressStartButton.onClick.Invoke();
+        }
+    }
+
     public void StartNetworkAsHost()
     {
         // LET PLAYERS ON OTHER PCS JOIN, NOT JUST ONES ON THIS PC
