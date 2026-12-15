@@ -114,7 +114,7 @@ public class LightAttackWeaponItemAction : WeaponItemAction
         //  IF WE ARE TWO HANDING OUR WEAPON PERFORM A TWO HAND RUN ATTACK (TO DO)
         //  ELSE PERFORM A ONE HAND RUN ATTACK
         playerPerformingAction.playerCombatManager.canPerformBackstepAttack = false;
-        playerPerformingAction.playerAnimatorManager.PlayerTargetAttackActionAnimation(weaponPerformingAction, AttackType.BackstepAttack01, backstep_Attack_01, true,false,false);
+        playerPerformingAction.playerAnimatorManager.PlayerTargetAttackActionAnimation(weaponPerformingAction, AttackType.BackstepAttack01, backstep_Attack_01, true);
     }
 
 }

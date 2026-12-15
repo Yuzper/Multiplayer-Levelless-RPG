@@ -835,11 +835,18 @@ public class PlayerInputManager : MonoBehaviour
         if (player.isDead.Value)
             return;
 
-        if (que_RB_Input)
+        // ONLY TRY A QUED ATTACK ONCE, AT THE FIRST MOMENT IT CAN START. WE USED TO TRY IT EVERY FRAME, AND EVERY TRY IS SENT OVER THE NETWORK
+        if (que_RB_Input && CanQuedAttackStart(true))
+        {
+            que_RB_Input = false;
             mainHandAttackInput = true;
+        }
 
-        if (que_RT_Input)
+        if (que_RT_Input && CanQuedAttackStart(false))
+        {
+            que_RT_Input = false;
             mainHandHeavyAttackInput = true;
+        }
 
         // UNLIKE ATTACKS (WHICH CAN COMBO DURING AN ACTION), A DODGE CAN ONLY START ONCE THE CURRENT ACTION IS OVER, SO WE TRY IT ONCE AT THAT MOMENT
         if (que_Dodge_Input && !player.isPerformingAction && !player.playerNetworkManager.isJumping.Value)
@@ -847,6 +854,22 @@ public class PlayerInputManager : MonoBehaviour
             que_Dodge_Input = false;
             dodgeInput = true;
         }
+    }
+
+    private bool CanQuedAttackStart(bool isLightAttack)
+    {
+        if (!player.isPerformingAction)
+        {
+            return player.characterLocomotionManager.isGrounded && !player.playerNetworkManager.isJumping.Value;
+        }
+
+        // WE ARE STILL BUSY, BUT THIS IS THE PART OF AN ATTACK THAT WE CAN COMBO FROM
+        if (player.playerCombatManager.canComboWithWeapon) return true;
+
+        // ONLY THE LIGHT ATTACK OF MELEE WEAPONS CAN INTERRUPT THE END OF A ROLL OR BACKSTEP
+        return isLightAttack
+            && player.playerInventoryManager.currentMainHandWeapon.oneHandMainHandMouseAttack is LightAttackWeaponItemAction
+            && (player.playerCombatManager.canPerformRollingAttack || player.playerCombatManager.canPerformBackstepAttack);
     }
 
     private void HandleQuedInputs()

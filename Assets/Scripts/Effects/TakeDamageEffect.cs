@@ -208,8 +208,8 @@ public class TakeDamageEffect : InstantCharacterEffect
         }
         else
         {
-            // IF WE ARE NOT POISE BROKEN  DONT RESTRICT MOVEMENT (canRotate and canMove is true) - only play flinch
-            character.characterAnimatorManager.PlayerTargetActionAnimation(damageAnimation, false, false, true, true);
+            // IF WE ARE NOT POISE BROKEN, ONLY PLAY A FLINCH AND CONTINUE WHAT WE WERE DOING
+            character.characterAnimatorManager.PlayFlinchAnimation(damageAnimation);
         }
 
         

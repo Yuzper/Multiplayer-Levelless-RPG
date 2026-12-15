@@ -186,6 +186,16 @@ public class CharacterAnimatorManager : MonoBehaviour
     
     }
 
+    // A HIT THAT DOES NOT BREAK OUR POISE. IT ONLY PLAYS ON THE PING LAYER, ON TOP OF WHATEVER WE ARE DOING, SO UNLIKE "PlayerTargetActionAnimation"
+    // IT LEAVES THE ACTION FLAGS ALONE. RESETTING THEM LET US WALK AROUND (AND ATTACK AGAIN) IN THE MIDDLE OF A SWING
+    public virtual void PlayFlinchAnimation(string targetAnimation)
+    {
+        character.animator.CrossFade(targetAnimation, 0.2f);
+
+        // TELL SERVER/HOST WE PLAYED AN ANIMATION, AND TO PLAY THAT ANIMATION FOR EVERYBODY ELSE PRESENT
+        character.characterNetworkManager.NotifyTheServerOfActionAnimationServerRpc(NetworkManager.Singleton.LocalClientId, targetAnimation, applyRootMotion);
+    }
+
     public virtual void PlayerTargetAttackActionAnimation(
         WeaponItems weapon,
         AttackType attackType,

@@ -98,6 +98,8 @@ public class PlayerEquipmentManager : CharacterEquipmentManager
     public void SwitchMainHandWeapon()
     {
         if (!player.IsOwner) return;
+        // SWAPPING RESETS OUR ACTION FLAGS, SO DOING IT DURING AN ATTACK OR ROLL WOULD CUT THAT OFF HALFWAY
+        if (player.isPerformingAction) return;
 
         // PLAY SWAPPING ANIMATION                               AnimationName ,isPerformingAction, applyRootMotion, canRotate, canMove
         player.playerAnimatorManager.PlayerTargetActionAnimation("Swap_Weapon_Right", false, false, true, true);
@@ -183,6 +185,8 @@ public class PlayerEquipmentManager : CharacterEquipmentManager
     public void SwitchOffHandWeapon()
     {
         if (!player.IsOwner) return;
+        // SWAPPING RESETS OUR ACTION FLAGS, SO DOING IT DURING AN ATTACK OR ROLL WOULD CUT THAT OFF HALFWAY
+        if (player.isPerformingAction) return;
 
         // PLAY SWAPPING ANIMATION                               AnimationName ,isPerformingAction, applyRootMotion, canRotate, canMove
         player.playerAnimatorManager.PlayerTargetActionAnimation("Swap_Weapon_Right", false, false, true, true);
