@@ -10,6 +10,11 @@ public class WorldLoadingScreenManager : MonoBehaviour
     public GameObject LoadingScreen;
     public Image LoadingBarFill;
 
+    [Header("Random Background")]
+    [SerializeField] Image backgroundImage;
+    [Tooltip("Every time the loading screen is shown, it picks one of these. New pictures have to be added here too")]
+    [SerializeField] Sprite[] backgroundSprites;
+
     private void Awake()
     {
         if (instance == null)
@@ -32,6 +37,7 @@ public class WorldLoadingScreenManager : MonoBehaviour
 
     private IEnumerator FollowLoad(AsyncOperation operation)
     {
+        ChooseRandomBackground();
         LoadingScreen.SetActive(true);
 
         while (!operation.isDone)
@@ -45,6 +51,12 @@ public class WorldLoadingScreenManager : MonoBehaviour
         LoadingScreen.SetActive(false);
     }
 
+    private void ChooseRandomBackground()
+    {
+        // WITHOUT ANY PICTURES WE KEEP THE ONE THAT IS ALREADY ON THE LOADING SCREEN
+        if (backgroundSprites.Length == 0) return;
 
+        backgroundImage.sprite = backgroundSprites[Random.Range(0, backgroundSprites.Length)];
+    }
 
 }
