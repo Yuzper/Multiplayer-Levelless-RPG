@@ -13,7 +13,7 @@ public struct DamageData : INetworkSerializable
     public float poiseDamage;
     public float angleHitFrom;
     public Vector3 contactPoint;
-    public ulong sendingClientID; // THE MACHINE THAT SAW THE HIT. IT ALREADY PLAYED THE HIT STOP, WITHOUT WAITING FOR THE SERVER
+    public ulong sendingClientID; // THE MACHINE THAT SAW THE HIT. IT ALREADY PLAYED THE HIT STOP, CAMERA SHAKE AND RUMBLE, WITHOUT WAITING FOR THE SERVER
 
     public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
     {

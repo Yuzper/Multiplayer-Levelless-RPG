@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
+// RUNS BEFORE OTHER SCRIPTS, SO THEY NEVER SEE THE CAMERA WHILE IT IS SHAKEN (SEE "Update")
+[DefaultExecutionOrder(-100)]
 public class PlayerCamera : MonoBehaviour
 {
     public static PlayerCamera instance;
@@ -51,6 +53,21 @@ public class PlayerCamera : MonoBehaviour
     public float maxZoom = 60f;
     private float targetZoom;
 
+    [Header("Camera Shake")]
+    [Tooltip("How far the camera turns when the hardest hit lands, in degrees. Weaker hits shake it less. Set to 0 to turn camera shake off")]
+    [SerializeField] float maximumShakeAngle = 1.5f;
+    [Tooltip("How long the camera shakes after the weakest hit, in seconds")]
+    [SerializeField] float minimumShakeTime = 0.2f;
+    [Tooltip("How long the camera shakes after the hardest hit, in seconds")]
+    [SerializeField] float maximumShakeTime = 0.4f;
+    [Tooltip("How many times the camera moves back and forth each second while it shakes")]
+    [SerializeField] float shakesPerSecond = 12;
+    private Quaternion unshakenCameraRotation;
+    private Vector3 shakeDirection;
+    private float shakeStrength = 0;
+    private float shakeDuration = 0;
+    private float shakeTimer = 0; // HOW LONG WE HAVE BEEN SHAKING
+
     // THE SPEEDS AND SMOOTHING FACTORS ABOVE WERE TUNED AT 60 FPS. WE SCALE BY THIS SO THE CAMERA FEELS THE SAME AT EVERY FRAME RATE
     private const float tunedFrameRate = 60f;
 
@@ -70,7 +87,14 @@ public class PlayerCamera : MonoBehaviour
     {
         DontDestroyOnLoad(gameObject);
         cameraZPosition = cameraObject.transform.localPosition.z;
+        unshakenCameraRotation = cameraObject.transform.localRotation;
         targetZoom = 4;
+    }
+
+    private void Update()
+    {
+        // THE SHAKE IS ONLY FOR OUR EYES. WE TAKE IT OFF AGAIN BEFORE ANYTHING USES THE CAMERA TO AIM A SPELL OR TO DECIDE WHICH WAY WE WALK
+        cameraObject.transform.localRotation = unshakenCameraRotation;
     }
 
     public void HandleAllCameraActions()
@@ -81,7 +105,50 @@ public class PlayerCamera : MonoBehaviour
             HandleRotations();
             HandleCollisions();
             HandlePlayerZoom();
+            HandleShake();
         }
+    }
+
+    // SHAKES THE CAMERA. THE STRENGTH GOES FROM 0 (NOTHING) TO 1 (THE HARDEST HIT)
+    public void Shake(float strength)
+    {
+        strength = Mathf.Clamp01(strength);
+
+        // A WEAK HIT DOES NOT CUT OFF THE SHAKE OF A STRONGER ONE. WE ALSO DO NOT ADD THEM UP, SO HITTING A GROUP DOES NOT MAKE THE CAMERA GO WILD
+        if (strength <= GetCurrentShakeStrength()) return;
+
+        shakeStrength = strength;
+        shakeDuration = Mathf.Lerp(minimumShakeTime, maximumShakeTime, strength);
+        shakeTimer = 0;
+
+        // A RANDOM DIRECTION (UP/DOWN AND LEFT/RIGHT), PLUS A BIT OF TILT, SO IT IS NOT THE SAME EVERY TIME
+        float angle = Random.Range(0, 2 * Mathf.PI);
+        float tilt = Random.value < 0.5f ? -0.5f : 0.5f;
+        shakeDirection = new Vector3(Mathf.Cos(angle), Mathf.Sin(angle), tilt);
+    }
+
+    // FADES OUT TO 0, FAST AT FIRST
+    private float GetCurrentShakeStrength()
+    {
+        if (shakeTimer >= shakeDuration) return 0;
+
+        float timeLeft = 1 - shakeTimer / shakeDuration;
+
+        return shakeStrength * timeLeft * timeLeft;
+    }
+
+    private void HandleShake()
+    {
+        float currentStrength = GetCurrentShakeStrength();
+
+        if (currentStrength <= 0) return;
+
+        // STARTS AT ITS FURTHEST POINT, SO THE CAMERA JOLTS IN THE SAME FRAME THE HIT LANDS. WE ONLY TURN THE CAMERA, SO IT NEVER MOVES INTO A WALL
+        float swing = Mathf.Cos(shakeTimer * shakesPerSecond * 2 * Mathf.PI);
+        Vector3 shakeAngles = shakeDirection * (maximumShakeAngle * currentStrength * swing);
+        cameraObject.transform.localRotation = unshakenCameraRotation * Quaternion.Euler(shakeAngles);
+
+        shakeTimer += Time.deltaTime;
     }
 
     private void HandleFollowTarget()

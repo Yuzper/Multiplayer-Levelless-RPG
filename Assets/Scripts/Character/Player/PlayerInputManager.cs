@@ -66,6 +66,17 @@ public class PlayerInputManager : MonoBehaviour
     [SerializeField] bool que_RT_Input = false;
     [SerializeField] bool que_Dodge_Input = false;
 
+    [Header("CONTROLLER RUMBLE")]
+    [Tooltip("1 is normal, lower is weaker. Set to 0 to turn rumble off")]
+    [SerializeField] float rumbleMultiplier = 1;
+    [Tooltip("How long the controller rumbles after the weakest hit, in seconds")]
+    [SerializeField] float minimumRumbleTime = 0.12f;
+    [Tooltip("How long the controller rumbles after the hardest hit, in seconds")]
+    [SerializeField] float maximumRumbleTime = 0.3f;
+    private Gamepad rumblingGamepad; // EMPTY WHEN NOTHING IS RUMBLING
+    private float rumbleStrength = 0;
+    private float rumbleTimer = 0;
+
     [Header("UI")]
     [SerializeField] bool escapeMenuInput = false;
     public EscapeMenuManager escapeMenu;
@@ -270,6 +281,12 @@ public class PlayerInputManager : MonoBehaviour
         Utility_Keybinds.ApplyTo(playerControls);
     }
 
+    // A CONTROLLER KEEPS RUMBLING UNTIL IT IS TOLD TO STOP, EVEN AFTER THE GAME CLOSES
+    private void OnDisable()
+    {
+        StopRumble();
+    }
+
     private void OnDestroy()
     {
         // IF WE DESTROY THIS OBJECT, UNSUBSCRIBE FROM THIS EVENT
@@ -294,12 +311,61 @@ public class PlayerInputManager : MonoBehaviour
             else
             {
                 DisableControls();
+                StopRumble();
             }
         }
     }
 
+    // RUMBLES THE CONTROLLER, IF THAT IS WHAT WE ARE PLAYING WITH. THE STRENGTH GOES FROM 0 (NOTHING) TO 1 (THE HARDEST HIT)
+    public void Rumble(float strength)
+    {
+        if (!Utility_Keybinds.IsUsingController || Gamepad.current == null || !Application.isFocused) return;
+
+        strength = Mathf.Clamp01(strength * rumbleMultiplier);
+
+        // A WEAK HIT DOES NOT CUT OFF THE RUMBLE OF A STRONGER ONE
+        if (strength <= 0 || (rumblingGamepad != null && strength < rumbleStrength)) return;
+
+        // WE MIGHT HAVE PICKED UP ANOTHER CONTROLLER IN THE MEANTIME
+        if (rumblingGamepad != Gamepad.current) StopRumble();
+
+        rumblingGamepad = Gamepad.current;
+        rumbleStrength = strength;
+        rumbleTimer = Mathf.Lerp(minimumRumbleTime, maximumRumbleTime, strength);
+
+        // THE FIRST MOTOR GIVES A DEEP, HEAVY RUMBLE AND THE SECOND ONE A LIGHT BUZZ. MOST CONTROLLERS BARELY MOVE BELOW 0.25
+        float motorSpeed = Mathf.Lerp(0.25f, 1, strength);
+        rumblingGamepad.SetMotorSpeeds(motorSpeed, motorSpeed * 0.5f);
+    }
+
+    private void HandleRumble()
+    {
+        if (rumblingGamepad == null) return;
+
+        rumbleTimer -= Time.deltaTime;
+
+        if (rumbleTimer <= 0)
+        {
+            StopRumble();
+        }
+    }
+
+    private void StopRumble()
+    {
+        if (rumblingGamepad == null) return;
+
+        // IT COULD HAVE BEEN UNPLUGGED WHILE IT RUMBLED
+        if (rumblingGamepad.added)
+        {
+            rumblingGamepad.SetMotorSpeeds(0, 0);
+        }
+
+        rumblingGamepad = null;
+    }
+
     private void Update()
     {
+        HandleRumble();
         HandleAllInputs();
 
     }

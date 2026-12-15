@@ -29,7 +29,7 @@ public class TakeDamageEffect : InstantCharacterEffect
 
     [Header("Impact")]
     public bool isMeleeHit = false; // Hit by a weapon or an enemy's body (not a spell), so it freezes both characters and pushes the target back
-    public bool hasPlayedHitStop = false; // The machine that saw the hit plays the hit stop right away, so it should not play it again
+    public bool hasPlayedImpact = false; // The machine that saw the hit plays the hit stop, camera shake and rumble right away, so it should not play them again
 
     [Header("Animation")]
     public bool playDamageAnimation = true;
@@ -120,11 +120,16 @@ public class TakeDamageEffect : InstantCharacterEffect
 
     private void PlayImpact(CharacterManager character)
     {
-        if (!isMeleeHit) return;
-
-        if (!hasPlayedHitStop)
+        if (!isMeleeHit)
         {
-            character.characterEffectsManager.PlayHitStop(characterCausingDamage, poiseDamage);
+            // A boss stomp only shakes the camera of the player it hit
+            character.characterEffectsManager.PlayShakeAndRumble(null, poiseDamage, false);
+            return;
+        }
+
+        if (!hasPlayedImpact)
+        {
+            character.characterEffectsManager.PlayImpact(characterCausingDamage, poiseDamage, false);
         }
 
         // Only does something for the owner, who moves the character and is the only one who knows if its poise is broken

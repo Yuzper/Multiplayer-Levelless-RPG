@@ -19,8 +19,32 @@ public class CharacterEffectsManager : MonoBehaviour
         effect.ProcessEffect(character);
     }
 
+    // EVERYTHING THAT MAKES A HIT WITH A WEAPON (OR AN ENEMY'S FIST) FEEL HEAVY, EXCEPT THE KNOCKBACK. CALL THIS ONCE ON EVERY MACHINE
+    public void PlayImpact(CharacterManager characterCausingDamage, float poiseDamage, bool isBlocked)
+    {
+        PlayHitStop(characterCausingDamage, poiseDamage);
+        PlayShakeAndRumble(characterCausingDamage, poiseDamage, isBlocked);
+    }
+
+    // SHAKES THE CAMERA AND CONTROLLER OF THE PLAYER ON THIS MACHINE, BUT ONLY IF THEY GOT HIT OR HIT SOMEONE. OTHER PLAYERS' FIGHTS DO NOT SHAKE OUR CAMERA.
+    // WE DO NOT USE "IsOwner" HERE, BECAUSE THE HOST ALSO OWNS EVERY ENEMY
+    public void PlayShakeAndRumble(CharacterManager characterCausingDamage, float poiseDamage, bool isBlocked)
+    {
+        PlayerManager localPlayer = PlayerCamera.instance.player;
+
+        if (localPlayer == null) return;
+        if (localPlayer != character && localPlayer != characterCausingDamage) return;
+
+        // GETTING HIT SHAKES HARDER THAN HITTING SOMEONE, UNLESS WE BLOCKED IT
+        bool isDamageTaken = localPlayer == character && !isBlocked;
+        float strength = WorldCharacterEffectsManager.instance.GetShakeStrength(poiseDamage, isDamageTaken);
+
+        PlayerCamera.instance.Shake(strength);
+        PlayerInputManager.instance.Rumble(strength);
+    }
+
     // FREEZES US AND WHOEVER HIT US FOR A MOMENT. THE HARDER THE HIT, THE LONGER THE FREEZE
-    public void PlayHitStop(CharacterManager characterCausingDamage, float poiseDamage)
+    private void PlayHitStop(CharacterManager characterCausingDamage, float poiseDamage)
     {
         float hitStopTime = WorldCharacterEffectsManager.instance.GetHitStopTime(poiseDamage);
 

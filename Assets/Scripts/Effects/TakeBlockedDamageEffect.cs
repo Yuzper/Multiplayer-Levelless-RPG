@@ -59,7 +59,7 @@ public class TakeBlockedDamageEffect : InstantCharacterEffect
         CalculateDamage(character);
         CalculateStaminaDamage(character);
         // Every machine that sees the block handles it by itself, so unlike a normal hit there is no answer from the server to wait for
-        character.characterEffectsManager.PlayHitStop(characterCausingDamage, poiseDamage);
+        character.characterEffectsManager.PlayImpact(characterCausingDamage, poiseDamage, true);
         // A block only pushes us back as far as a flinch (only the owner moves the character)
         character.characterEffectsManager.PlayKnockback(characterCausingDamage, poiseDamage, false);
         PlayIntensityBasedBlockingDamageAnimation(character);
