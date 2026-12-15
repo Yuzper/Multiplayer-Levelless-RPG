@@ -10,6 +10,13 @@ public class CharacterAnimatorManager : MonoBehaviour
     [Header("Flags")]
     public bool applyRootMotion = false;
 
+    [Header("Hit Stop")]
+    [Tooltip("After a hit stop we can not be frozen again for this long, in seconds. Without it, hitting a group (or a boss being hit by several players) would freeze us over and over")]
+    [SerializeField] float timeBetweenHitStops = 0.25f;
+    [HideInInspector] public bool isInHitStop = false;
+    private float hitStopTimer = 0;
+    private float timeOfNextHitStop = 0;
+
     [Header("Damage Animations")]
     public string lastAnimationPlayed;
 
@@ -68,6 +75,34 @@ public class CharacterAnimatorManager : MonoBehaviour
 
         right_Ping_Damage.Add(hit_Right_Animation_Ping_01);
         right_Ping_Damage.Add(hit_Right_Animation_Ping_02);
+    }
+
+    // FREEZES THIS CHARACTER FOR A MOMENT WHEN A HIT LANDS, SO THE HIT FEELS HEAVY. ONLY THIS CHARACTER'S ANIMATOR STOPS, NOT THE GAME'S TIME,
+    // SO NOBODY ELSE IN THE SESSION NOTICES
+    public void StartHitStop(float duration)
+    {
+        if (duration <= 0) return;
+        if (isInHitStop || Time.time < timeOfNextHitStop) return;
+
+        isInHitStop = true;
+        hitStopTimer = duration;
+        character.animator.speed = 0;
+    }
+
+    // CALLED EVERY FRAME BY CharacterManager
+    public void HandleHitStop()
+    {
+        if (!isInHitStop) return;
+
+        if (hitStopTimer > 0)
+        {
+            hitStopTimer -= Time.deltaTime;
+            return;
+        }
+
+        isInHitStop = false;
+        timeOfNextHitStop = Time.time + timeBetweenHitStops;
+        character.animator.speed = 1;
     }
 
     public string GetRandomAnimationFromList(List<string> animationList)

@@ -27,6 +27,10 @@ public class TakeDamageEffect : InstantCharacterEffect
     public float poiseDamage = 0;
     public bool poiseIsBroken = false; // If a character's poise is broken, they will be "Stunned" and play a damage animation
 
+    [Header("Impact")]
+    public bool isMeleeHit = false; // Hit by a weapon or an enemy's body (not a spell), so it freezes both characters and pushes the target back
+    public bool hasPlayedHitStop = false; // The machine that saw the hit plays the hit stop right away, so it should not play it again
+
     [Header("Animation")]
     public bool playDamageAnimation = true;
     public bool manuallySelectDamageAnimation = false;
@@ -51,6 +55,7 @@ public class TakeDamageEffect : InstantCharacterEffect
 
         // Check for "Invulnerability"
         CalculateDamage(character);
+        PlayImpact(character);
         PlayDirectionalBasedDamageAnimation(character);
         // Check for build ups (poison, bleeds)
         PlayDamageVFX(character);
@@ -111,6 +116,19 @@ public class TakeDamageEffect : InstantCharacterEffect
 
         character.characterStatsManager.poiseResetTimer = character.characterStatsManager.defaultPoiseResetTime;
 
+    }
+
+    private void PlayImpact(CharacterManager character)
+    {
+        if (!isMeleeHit) return;
+
+        if (!hasPlayedHitStop)
+        {
+            character.characterEffectsManager.PlayHitStop(characterCausingDamage, poiseDamage);
+        }
+
+        // Only does something for the owner, who moves the character and is the only one who knows if its poise is broken
+        character.characterEffectsManager.PlayKnockback(characterCausingDamage, poiseDamage, poiseIsBroken);
     }
 
     private void PlayDamageVFX(CharacterManager character)

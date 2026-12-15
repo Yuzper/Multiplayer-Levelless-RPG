@@ -58,6 +58,8 @@ public class CharacterManager : NetworkBehaviour
 
     protected virtual void Update()
     {
+        characterAnimatorManager.HandleHitStop();
+
         animator.SetBool("isGrounded", characterLocomotionManager.isGrounded);
         // IF THIS CHARACTER IS BEING CONTROLLED FROM OUR SIDE, THEN ASSIGN ITS NETWORK POSITION OF OUR TRANSFORM
         if (IsOwner)

@@ -220,6 +220,8 @@ public class CharacterNetworkManager : NetworkBehaviour
         damageEffect.angleHitFrom = damageData.angleHitFrom;
         damageEffect.contactPoint = damageData.contactPoint;
         damageEffect.characterCausingDamage = characterCausingDamage;
+        damageEffect.isMeleeHit = true;
+        damageEffect.hasPlayedHitStop = damageData.sendingClientID == NetworkManager.Singleton.LocalClientId;
 
         damagedCharacter.characterEffectsManager.ProcessInstantEffect(damageEffect);
     }

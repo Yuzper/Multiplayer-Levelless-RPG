@@ -879,7 +879,12 @@ public class PlayerInputManager : MonoBehaviour
             //  WHILE THE TIMER IS ABOVE 0, KEEP ATTEMPTING TO PRESS THE INPUT
             if (que_Input_Timer > 0)
             {
-                que_Input_Timer -= Time.deltaTime;
+                // OUR ATTACK IS PAUSED DURING A HIT STOP, SO PAUSE THIS TOO. OTHERWISE A COMBO PRESSED JUST AS WE HIT COULD RUN OUT OF TIME
+                if (!player.characterAnimatorManager.isInHitStop)
+                {
+                    que_Input_Timer -= Time.deltaTime;
+                }
+
                 ProcessQuedInput();
             }
             else

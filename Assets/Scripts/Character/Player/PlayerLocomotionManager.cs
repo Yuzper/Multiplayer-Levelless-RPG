@@ -87,6 +87,9 @@ public class PlayerLocomotionManager : CharacterLocomotionManager
             return;
         }
 
+        // FROZEN BY A HIT (SEE "StartHitStop"). WE KEEP OUR SPEED, AND CONTINUE WITH IT AFTERWARDS
+        if (player.characterAnimatorManager.isInHitStop) return;
+
         if (player.characterLocomotionManager.canMove || player.playerLocomotionManager.canRotate)
         {
             GetMovementValues();

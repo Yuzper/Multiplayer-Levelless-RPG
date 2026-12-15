@@ -197,8 +197,15 @@ public class DamageCollider : MonoBehaviour
             holyDamage = holyDamage * attackDamageModifier,
             poiseDamage = poiseDamage * attackDamageModifier,
             angleHitFrom = Vector3.SignedAngle(characterCausingDamage.transform.forward, damageTarget.transform.forward, Vector3.up),
-            contactPoint = contactPoint
+            contactPoint = contactPoint,
+            sendingClientID = damageTarget.NetworkManager.LocalClientId
         };
+
+        // FREEZE RIGHT AWAY INSTEAD OF WHEN THE SERVER ANSWERS. FOR A JOINED PLAYER THE WEAPON WOULD ALREADY HAVE PASSED THROUGH THE TARGET BY THEN
+        if (!damageTarget.isDead.Value && !damageTarget.characterNetworkManager.isInvulnerable.Value)
+        {
+            damageTarget.characterEffectsManager.PlayHitStop(characterCausingDamage, damageData.poiseDamage);
+        }
 
         damageTarget.characterNetworkManager.NotifyTheServerOfCharacterDamageServerRpc(
             damageTarget.NetworkObjectId,

@@ -24,6 +24,15 @@ public class AICharacterLocomotionManager : CharacterLocomotionManager
         aiCharacter.navmeshAgent.SetPath(path);
     }
 
+    // ENEMIES CAN ONLY WALK ON THE NAVMESH, SO WE STOP A KNOCKBACK AT ITS EDGE INSTEAD OF PUSHING THEM OFF A LEDGE THEY CAN NOT GET BACK FROM.
+    // WITHOUT A NAVMESH UNDER THEM (A TEST SCENE) THERE IS NO EDGE TO STOP AT
+    protected override bool CanBeKnockedBack(Vector3 movement)
+    {
+        if (!NavMesh.SamplePosition(transform.position, out NavMeshHit startPoint, 1, NavMesh.AllAreas)) return true;
+
+        return !NavMesh.Raycast(startPoint.position, startPoint.position + movement, out NavMeshHit edge, NavMesh.AllAreas);
+    }
+
     public void RotateTowardsAgent(AICharacterManager aiCharacter)
     {
         if (aiCharacter.aiCharacterNetworkManager.isMoving.Value)

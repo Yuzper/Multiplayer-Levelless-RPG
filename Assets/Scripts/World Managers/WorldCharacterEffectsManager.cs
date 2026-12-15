@@ -13,6 +13,20 @@ public class WorldCharacterEffectsManager : MonoBehaviour
     public TakeDamageEffect takeDamageEffect;
     public TakeBlockedDamageEffect takeBlockedDamageEffect;
 
+    [Header("Hit Stop")]
+    [Tooltip("How long the attacker and the target freeze when the weakest hit lands, in seconds. Set both times to 0 to turn hit stop off")]
+    [SerializeField] float minimumHitStopTime = 0.05f;
+    [Tooltip("How long they freeze when the hardest hit lands, in seconds")]
+    [SerializeField] float maximumHitStopTime = 0.14f;
+    [Tooltip("The poise damage that gives the maximum hit stop. A light attack does about 25, a heavy attack 50 and a charged attack 75 to 90")]
+    [SerializeField] float poiseDamageForMaximumHitStop = 90;
+
+    [Header("Knockback")]
+    [Tooltip("How far a hit that staggers the target pushes it back, in metres for each point of poise damage. Set to 0 to turn knockback off")]
+    [SerializeField] float knockbackDistancePerPoiseDamage = 0.016f;
+    [Tooltip("How much of that distance is left if the hit only makes the target flinch")]
+    [SerializeField] float flinchKnockbackMultiplier = 0.5f;
+
     [SerializeField] List<InstantCharacterEffect> instantEffects;
 
     private void Awake()
@@ -26,6 +40,20 @@ public class WorldCharacterEffectsManager : MonoBehaviour
             Destroy(gameObject);
         }
         GenerateEffectIDs();
+    }
+
+    // POISE DAMAGE ALREADY GOES UP WITH STRONGER ATTACKS (SEE "GetAttackDamageModifier"), SO WE USE IT AS THE STRENGTH OF A HIT.
+    // IT IS SENT WITH EVERY HIT TOO, SO EVERY MACHINE FREEZES FOR THE SAME TIME
+    public float GetHitStopTime(float poiseDamage)
+    {
+        return Mathf.Lerp(minimumHitStopTime, maximumHitStopTime, poiseDamage / poiseDamageForMaximumHitStop);
+    }
+
+    public float GetKnockbackDistance(float poiseDamage, bool isStaggered)
+    {
+        float distance = poiseDamage * knockbackDistancePerPoiseDamage;
+
+        return isStaggered ? distance : distance * flinchKnockbackMultiplier;
     }
 
     private void GenerateEffectIDs()
